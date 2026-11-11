@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Falcon Bridge · Premium Banking</title>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0b1a33">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Falcon Bridge">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      background: linear-gradient(145deg, #051220 0%, #0a1e3e 50%, #0b2a4a 100%);
+      min-height:100vh; font-family:'Outfit',sans-serif; color:#f0f8ff;
+      overflow-x:hidden; padding-bottom:80px;
+    }
+    .text-tech-orange { color:#f79f1a; }
+    .border-tech-orange { border-color:#f79f1a40; }
+    .glass-card {
+      background: rgba(11,42,74,0.55); backdrop-filter:blur(16px);
+      border:1px solid rgba(255,255,255,0.08);
+      box-shadow:0 20px 40px -12px rgba(0,0,0,0.7);
+    }
+    .btn-primary {
+      background:linear-gradient(135deg,#0f3b6a,#f79f1a);
+      transition:all 0.25s ease;
+      border:none; color:white; cursor:pointer;
+    }
+    .btn-primary:hover { transform:translateY(-2px); box-shadow:0 12px 28px -8px #f79f1a60; }
+    .swiper-button-next, .swiper-button-prev { color:#f79f1a; background:rgba(15,59,106,0.6); backdrop-filter:blur(6px); width:36px; height:36px; border-radius:50%; border:1px solid #f79f1a40; }
+    .swiper-button-next:after, .swiper-button-prev:after { font-size:14px; }
+    .swiper-pagination-bullet-active { background:#f79f1a; }
+    .toast {
+      position:fixed; bottom:100px; left:50%; transform:translateX(-50%);
+      background:linear-gradient(135deg,#0f3b6a,#f79f1a); color:white;
+      padding:14px 28px; border-radius:40px; box-shadow:0 12px 40px #f79f1a40;
+      z-index:9999; display:none; font-weight:600; letter-spacing:0.3px;
+    }
+    .toast.error { background:linear-gradient(135deg,#b91c1c,#f87171); }
+    .toast.info { background:linear-gradient(135deg,#1e3a8a,#60a5fa); }
+    .virtual-card {
+      background:linear-gradient(135deg,rgba(15,59,106,0.7),rgba(247,159,26,0.2));
+      backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.1);
+      border-radius:24px; padding:24px; min-height:190px; position:relative;
+      box-shadow:0 20px 40px -10px #00000080;
+    }
+    .card-chip { width:40px; height:30px; background:linear-gradient(135deg,#fbbf24,#f59e0b); border-radius:6px; }
+    .card-number { font-family:'Space Mono',monospace; letter-spacing:2px; font-size:1rem; font-weight:600; }
+    .action-item {
+      background:rgba(15,59,106,0.3); backdrop-filter:blur(6px);
+      border:1px solid rgba(255,255,255,0.05); border-radius:20px;
+      padding:16px 8px; text-align:center; transition:all 0.2s; cursor:pointer;
+    }
+    .action-item:hover { background:rgba(247,159,26,0.15); transform:translateY(-3px); border-color:#f79f1a60; }
+    .premium-slide {
+      background:linear-gradient(145deg,#0b2a4a,#062040); border-radius:28px;
+      padding:20px; border:1px solid rgba(247,159,26,0.2);
+      height:100%; display:flex; flex-direction:column;
+    }
+    .premium-slide .plan-badge { background:#f79f1a20; color:#fbbf24; border-radius:40px; padding:4px 14px; font-size:11px; font-weight:700; display:inline-block; }
+    .premium-slide .plan-amount { font-size:28px; font-weight:800; color:white; }
+    .premium-slide .plan-returns { background:rgba(247,159,26,0.08); border-radius:16px; padding:14px; border:1px solid #f79f1a30; }
+    .premium-slide .btn-invest { background:linear-gradient(135deg,#f79f1a,#d9820f); border:none; color:#0b1a33; font-weight:700; padding:14px; border-radius:40px; width:100%; transition:0.2s; cursor:pointer; }
+    .premium-slide .btn-invest:hover { transform:scale(1.02); box-shadow:0 8px 24px #f79f1a60; }
+    .partner-card { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:20px; padding:16px; transition:0.2s; }
+    .partner-card:hover { background:rgba(247,159,26,0.06); border-color:#f79f1a40; }
+    .country-flag-slide { background:rgba(15,59,106,0.3); backdrop-filter:blur(8px); border-radius:24px; padding:20px; text-align:center; border:1px solid rgba(255,255,255,0.05); }
+    .flag-emoji { font-size:44px; margin-bottom:8px; }
+    .malaysian-bank-slide {
+      background:rgba(15,59,106,0.25); backdrop-filter:blur(8px);
+      border-radius:24px; padding:20px; text-align:center;
+      border:1px solid rgba(247,159,26,0.15);
+      transition:all 0.3s ease;
+      min-height:150px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+    }
+    .malaysian-bank-slide:hover {
+      border-color:#f79f1a60;
+      transform:translateY(-4px);
+      box-shadow:0 12px 30px rgba(247,159,26,0.1);
+    }
+    .bank-logo {
+      width:64px; height:64px; border-radius:16px;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:800; font-size:20px; margin-bottom:8px;
+      color:white;
+    }
+    @media (max-width:640px) {
+      .action-grid { grid-template-columns:repeat(2,1fr); }
+      .virtual-card { padding:18px; }
+    }
+    .pt-nav { padding-top:76px; }
+    .preloader {
+      position:fixed; inset:0; background:linear-gradient(145deg,#051220,#0b2a4a);
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      z-index:99999; transition:opacity 0.6s ease;
+    }
+    .preloader.hidden { opacity:0; pointer-events:none; }
+    .preloader .ring { width:80px; height:80px; border-radius:50%; border:4px solid transparent; border-top-color:#f79f1a; border-right-color:#60a5fa; animation:spin 1.2s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .preloader .text { margin-top:24px; font-weight:700; font-size:20px; letter-spacing:2px; background:linear-gradient(135deg,#60a5fa,#f79f1a); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+
+    .progress-step { transition:all 0.3s ease; }
+    .progress-step.active { background:linear-gradient(135deg,#0f3b6a,#f79f1a); box-shadow:0 4px 15px rgba(247,159,26,0.4); }
+    .progress-step.completed { background:linear-gradient(135deg,#10b981,#059669); }
+    .modal-enter { animation:modalEnter 0.3s ease-out; }
+    @keyframes modalEnter { from { transform:scale(0.9); opacity:0; } to { transform:scale(1); opacity:1; } }
+    .input-focus:focus { box-shadow:0 0 0 3px rgba(247,159,26,0.15); border-color:#f79f1a; }
+
+    /* Receipt banner animation */
+    @keyframes receiptSlideIn {
+      from { opacity:0; transform:translateY(-8px) scale(0.98); }
+      to { opacity:1; transform:translateY(0) scale(1); }
+    }
+    #latestReceiptBanner {
+      animation:receiptSlideIn 0.45s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    /* Profile picture styles */
+    .profile-pic-container {
+      position:relative; flex-shrink:0;
+    }
+    .profile-pic-container .online-dot {
+      position:absolute; bottom:1px; right:1px;
+      width:11px; height:11px; background:#10b981;
+      border:2px solid #0a1628; border-radius:50%;
+      animation:onlinePulse 2s infinite;
+    }
+    @keyframes onlinePulse {
+      0% { box-shadow:0 0 0 0 rgba(16,185,129,0.5); }
+      70% { box-shadow:0 0 0 5px rgba(16,185,129,0); }
+      100% { box-shadow:0 0 0 0 rgba(16,185,129,0); }
+    }
+    .profile-pic-wrapper {
+      width:48px; height:48px; border-radius:50%;
+      background:linear-gradient(135deg,#0f3b6a,#f79f1a);
+      padding:2px; box-shadow:0 0 0 3px rgba(247,159,26,0.15),0 4px 12px rgba(0,0,0,0.4);
+    }
+    .profile-pic-wrapper img {
+      width:100%; height:100%; border-radius:50%; object-fit:cover;
+      background:linear-gradient(135deg,rgba(37,99,235,0.4),rgba(109,40,217,0.4));
+    }
+    .profile-pic-wrapper .initials {
+      width:100%; height:100%; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-size:16px; font-weight:700; color:white;
+      background:linear-gradient(135deg,rgba(37,99,235,0.4),rgba(109,40,217,0.4));
+    }
+
+    /* Transaction Progress Styles */
+    #progressFill {
+        transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .progress-pulse {
+        animation: progressPulse 1.5s ease-in-out infinite;
+    }
+    @keyframes progressPulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+  </style>
+</head>
+<body>
+  <!-- PRELOADER -->
+  <div class="preloader" id="preloader">
+    <div class="ring"></div>
+    <div class="text">Falcon Bridge</div>
+    <p class="text-gray-400 text-sm mt-2">Loading your premium banking suite...</p>
+  </div>
+
+  <!-- TOAST -->
+  <div id="globalToast" class="toast">Welcome to Falcon Bridge</div>
+
+  <!-- TOP NAV -->
+  <nav class="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-[#051220] to-[#0b2a4a] border-b border-white/10 px-4 sm:px-6 py-3 flex items-center justify-between backdrop-blur-md">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#f79f1a] to-[#d9820f] flex items-center justify-center shadow-lg shadow-orange-500/20">
+        <i class="fas fa-landmark text-white text-lg"></i>
+      </div>
+      <div>
+        <p class="text-sm font-bold text-white" id="userGreeting">Welcome</p>
+        <p class="text-[10px] text-gray-400 flex items-center gap-1"><i class="fas fa-circle text-[6px] text-green-400"></i> Falcon Bridge</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <button onclick="refreshBalance()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center"><i class="fas fa-sync-alt text-gray-300 text-sm"></i></button>
+      <button onclick="showContactSupport()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center"><i class="fas fa-headset text-gray-300 text-sm"></i></button>
+    </div>
+  </nav>
+
+  <main class="max-w-4xl mx-auto px-4 pt-nav pb-24">
+    <!-- BALANCE CARD -->
+    <div class="w-full max-w-md mx-auto">
+      <div class="glass-card rounded-3xl p-0 overflow-hidden border border-white/5">
+        <div class="p-5 flex items-center justify-between border-b border-white/5">
+          <div class="flex items-center gap-3">
+            <div class="profile-pic-container">
+              <div class="profile-pic-wrapper">
+                <img id="profilePic" src="" alt="" style="display:none;" onerror="this.style.display='none';document.getElementById('profileInitials').style.display='flex';">
+                <div id="profileInitials" class="initials" style="display:flex;">FB</div>
+              </div>
+              <div class="online-dot"></div>
+            </div>
+            <div>
+              <p class="text-xs text-gray-400">WELCOME</p>
+              <p class="font-bold text-white" id="cardUserName">Client</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse" id="statusDot"></span>
+            <span class="text-xs" id="statusLabel">Loading...</span>
+          </div>
+        </div>
+        <div class="p-5">
+          <div class="flex justify-between items-center">
+            <p class="text-xs text-gray-400 font-semibold tracking-widest">TOTAL BALANCE</p>
+            <button onclick="toggleBalanceVisibility()" class="text-gray-400 hover:text-white"><i class="fas fa-eye" id="eyeIcon"></i></button>
+          </div>
+          <div class="flex items-baseline gap-1 mt-1">
+            <span class="text-4xl font-extrabold text-white" id="balanceAmount">RM0.00</span>
+            <span class="text-xl text-gray-400 font-mono tracking-widest hidden" id="balanceHidden">••••••</span>
+          </div>
+          <div class="flex justify-between items-center mt-4 text-sm">
+            <div><span class="text-gray-400">Account</span> <span class="font-mono text-white/80" id="accountNumber">----</span></div>
+            <button onclick="copyAccountNumber()" class="text-tech-orange hover:text-white"><i class="fas fa-copy"></i></button>
+          </div>
+          <div class="mt-4 h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+            <div class="h-full w-3/4 bg-gradient-to-r from-[#0f3b6a] to-[#f79f1a] rounded-full transition-all" id="balanceSlider"></div>
+          </div>
+        </div>
+        <div id="latestReceiptBanner" class="mx-4 mb-4 hidden">
+          <div class="bg-gradient-to-r from-[#f79f1a10] to-[#0f3b6a30] border border-[#f79f1a30] rounded-2xl p-3 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#f79f1a20] flex items-center justify-center"><i class="fas fa-arrow-down text-tech-orange"></i></div>
+            <div class="flex-1"><p class="text-sm font-semibold text-white">Falcon Bridge HQ</p><p class="text-xs text-gray-400" id="receiptTimestamp">Just now</p></div>
+            <div class="text-right"><p class="text-lg font-bold text-tech-orange" id="receiptAmount">+RM0.00</p><span class="text-[10px] bg-[#f79f1a20] px-2 py-0.5 rounded-full text-tech-orange">RECEIVED</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="grid grid-cols-4 gap-3 max-w-md mx-auto mt-6">
+      <!-- <button onclick="showBuyCode()" class="action-item"><div class="w-10 h-10 mx-auto rounded-xl bg-[#f79f1a20] flex items-center justify-center"><i class="fas fa-ticket-alt text-tech-orange text-lg"></i></div><span class="text-xs text-gray-300 mt-1">Buy Code</span></button> -->
+      <button onclick="showWithdraw()" class="action-item"><div class="w-10 h-10 mx-auto rounded-xl bg-[#0f3b6a40] flex items-center justify-center"><i class="fas fa-paper-plane text-blue-400 text-lg"></i></div><span class="text-xs text-gray-300 mt-1">Transfer</span></button>
+      <button onclick="showCardActivation()" class="action-item"><div class="w-10 h-10 mx-auto rounded-xl bg-[#f79f1a20] flex items-center justify-center"><i class="fas fa-credit-card text-tech-orange text-lg"></i></div><span class="text-xs text-gray-300 mt-1">Card</span></button>
+      <button onclick="logout()" class="action-item"><div class="w-10 h-10 mx-auto rounded-xl bg-red-500/10 flex items-center justify-center"><i class="fas fa-sign-out-alt text-red-400 text-lg"></i></div><span class="text-xs text-gray-300 mt-1">Exit</span></button>
+    </div>
+
+    <!-- COUNTRY SLIDER -->
+    <div class="mt-8">
+      <div class="flex justify-between items-center"><h3 class="text-lg font-bold text-white">Global Reach</h3><span class="text-xs text-tech-orange">✦ Premium</span></div>
+      <div class="swiper mySwiper mt-4 rounded-3xl overflow-hidden">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide"><div class="country-flag-slide"><div class="flag-emoji">🇺🇸</div><div class="font-bold text-white">USA</div><div class="text-xs text-gray-400">New York</div></div></div>
+          <div class="swiper-slide"><div class="country-flag-slide"><div class="flag-emoji">🇬🇧</div><div class="font-bold text-white">UK</div><div class="text-xs text-gray-400">London</div></div></div>
+          <div class="swiper-slide"><div class="country-flag-slide"><div class="flag-emoji">🇸🇬</div><div class="font-bold text-white">Singapore</div><div class="text-xs text-gray-400">Hub</div></div></div>
+          <div class="swiper-slide"><div class="country-flag-slide"><div class="flag-emoji">🇯🇵</div><div class="font-bold text-white">Japan</div><div class="text-xs text-gray-400">Tokyo</div></div></div>
+          <div class="swiper-slide"><div class="country-flag-slide"><div class="flag-emoji">🇦🇪</div><div class="font-bold text-white">UAE</div><div class="text-xs text-gray-400">Dubai</div></div></div>
+        </div>
+        <div class="swiper-pagination"></div>
+        <div class="swiper-button-next"></div><div class="swiper-button-prev"></div>
+      </div>
+    </div>
+
+    <!-- MALAYSIAN BANKS SLIDER -->
+    <div class="mt-8">
+      <div class="flex justify-between items-center">
+        <h3 class="text-lg font-bold text-white">🇲🇾 Prominent Malaysian Banks</h3>
+        <span class="text-xs text-tech-orange">✦ Partner Network</span>
+      </div>
+      <div class="swiper malaysianBanksSwiper mt-4 rounded-3xl overflow-hidden">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide"><div class="malaysian-bank-slide"><div class="bank-logo" style="background:linear-gradient(135deg,#e31e24,#b71c1c);">MAY</div><div class="font-bold text-white text-sm">Maybank</div><div class="text-xs text-gray-400">Malayan Banking Berhad</div><div class="text-[10px] text-tech-orange mt-1">★ Largest Bank in Malaysia</div></div></div>
+          <div class="swiper-slide"><div class="malaysian-bank-slide"><div class="bank-logo" style="background:linear-gradient(135deg,#003d7a,#002d5e);">CIMB</div><div class="font-bold text-white text-sm">CIMB Bank</div><div class="text-xs text-gray-400">CIMB Group Holdings</div><div class="text-[10px] text-tech-orange mt-1">★ ASEAN Banking Leader</div></div></div>
+          <div class="swiper-slide"><div class="malaysian-bank-slide"><div class="bank-logo" style="background:linear-gradient(135deg,#1a5a2e,#0d3d1e);">PBB</div><div class="font-bold text-white text-sm">Public Bank</div><div class="text-xs text-gray-400">Public Bank Berhad</div><div class="text-[10px] text-tech-orange mt-1">★ Most Profitable Bank</div></div></div>
+          <div class="swiper-slide"><div class="malaysian-bank-slide"><div class="bank-logo" style="background:linear-gradient(135deg,#1a2a6c,#0f1a4a);">RHB</div><div class="font-bold text-white text-sm">RHB Bank</div><div class="text-xs text-gray-400">RHB Banking Group</div><div class="text-[10px] text-tech-orange mt-1">★ Leading Investment Bank</div></div></div>
+          <div class="swiper-slide"><div class="malaysian-bank-slide"><div class="bank-logo" style="background:linear-gradient(135deg,#c41e3a,#8b1428);">HLB</div><div class="font-bold text-white text-sm">Hong Leong Bank</div><div class="text-xs text-gray-400">Hong Leong Bank Berhad</div><div class="text-[10px] text-tech-orange mt-1">★ Premier Banking</div></div></div>
+          <div class="swiper-slide"><div class="malaysian-bank-slide"><div class="bank-logo" style="background:linear-gradient(135deg,#1a5276,#0d3b5a);">AMB</div><div class="font-bold text-white text-sm">AmBank</div><div class="text-xs text-gray-400">AmBank Group</div><div class="text-[10px] text-tech-orange mt-1">★ Strong Regional Presence</div></div></div>
+        </div>
+        <div class="swiper-pagination"></div>
+        <div class="swiper-button-next"></div><div class="swiper-button-prev"></div>
+      </div>
+    </div>
+
+    <!-- PREMIUM BANKING PLANS -->
+    <div class="mt-10">
+      <div class="flex justify-between items-center"><h3 class="text-lg font-bold text-white">Premium Banking Plans</h3><span class="text-xs bg-[#f79f1a20] text-tech-orange px-3 py-1 rounded-full">Exclusive</span></div>
+      <div class="swiper investment-swiper mt-4 rounded-3xl overflow-hidden">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide"><div class="premium-slide"><div><span class="plan-badge">✦ SILVER</span><h4 class="text-xl font-bold mt-2">Silver Account</h4><p class="text-gray-400 text-sm">Premium everyday banking</p></div><div class="mt-4"><span class="plan-amount">RM 25,000</span><p class="text-xs text-gray-400">Minimum deposit</p></div><div class="plan-returns mt-4"><p class="text-white font-semibold">Priority support &amp; zero fees</p><p class="text-tech-orange text-sm">+ 5% annual bonus</p></div><button class="btn-invest mt-4" onclick="investNow('silver',25000)">Open Account</button></div></div>
+          <div class="swiper-slide"><div class="premium-slide" style="border-color:#f79f1a80;"><div><span class="plan-badge" style="background:#f79f1a40;color:#fbbf24;">◆ GOLD</span><h4 class="text-xl font-bold mt-2">Gold Account</h4><p class="text-gray-400 text-sm">Elite banking &amp; wealth</p></div><div class="mt-4"><span class="plan-amount">RM 75,000</span><p class="text-xs text-gray-400">Minimum deposit</p></div><div class="plan-returns mt-4"><p class="text-white font-semibold">Dedicated manager &amp; premium card</p><p class="text-tech-orange text-sm">+ 8% annual bonus</p></div><button class="btn-invest mt-4" onclick="investNow('gold',75000)">Open Account</button></div></div>
+          <div class="swiper-slide"><div class="premium-slide" style="border:2px solid #f79f1a;"><div><span class="plan-badge" style="background:#f79f1a;color:#0b1a33;">★ PLATINUM</span><h4 class="text-xl font-bold mt-2">Platinum Elite</h4><p class="text-gray-400 text-sm">Private banking suite</p></div><div class="mt-4"><span class="plan-amount">RM 200,000</span><p class="text-xs text-gray-400">Minimum deposit</p></div><div class="plan-returns mt-4"><p class="text-white font-semibold">VIP concierge &amp; global access</p><p class="text-tech-orange text-sm">+ 12% annual bonus</p></div><button class="btn-invest mt-4" onclick="investNow('platinum',200000)">Open Account</button></div></div>
+        </div>
+        <div class="swiper-pagination"></div>
+      </div>
+    </div>
+
+    <!-- PARTNERS SLIDER -->
+    <div class="mt-10">
+      <div class="flex justify-between items-center"><h3 class="text-lg font-bold text-white">Global Partners</h3><span class="text-xs text-tech-orange">✦ 50+ institutions</span></div>
+      <div class="swiper partners-swiper mt-4">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide"><div class="partner-card"><div class="flex items-center gap-3"><div class="w-12 h-12 rounded-xl bg-[#f79f1a20] flex items-center justify-center"><i class="fas fa-university text-tech-orange"></i></div><div><p class="font-bold text-white">HSBC</p><p class="text-xs text-gray-400">Global banking</p></div></div></div></div>
+          <div class="swiper-slide"><div class="partner-card"><div class="flex items-center gap-3"><div class="w-12 h-12 rounded-xl bg-[#0f3b6a40] flex items-center justify-center"><i class="fas fa-landmark text-blue-400"></i></div><div><p class="font-bold text-white">J.P. Morgan</p><p class="text-xs text-gray-400">Investment banking</p></div></div></div></div>
+          <div class="swiper-slide"><div class="partner-card"><div class="flex items-center gap-3"><div class="w-12 h-12 rounded-xl bg-[#f79f1a20] flex items-center justify-center"><i class="fas fa-gem text-tech-orange"></i></div><div><p class="font-bold text-white">Goldman Sachs</p><p class="text-xs text-gray-400">Wealth management</p></div></div></div></div>
+          <div class="swiper-slide"><div class="partner-card"><div class="flex items-center gap-3"><div class="w-12 h-12 rounded-xl bg-[#0f3b6a40] flex items-center justify-center"><i class="fas fa-globe-asia text-blue-400"></i></div><div><p class="font-bold text-white">DBS</p><p class="text-xs text-gray-400">Asian banking</p></div></div></div></div>
+        </div>
+        <div class="swiper-pagination"></div>
+      </div>
+    </div>
+
+    <!-- VIRTUAL CARDS -->
+    <div class="mt-10">
+      <div class="flex justify-between items-center"><h3 class="text-lg font-bold text-white">Your Cards</h3><button onclick="showCardActivation()" class="text-xs text-tech-orange">+ Activate</button></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+        <div class="virtual-card"><div class="flex justify-between"><div class="card-chip"></div><span class="text-xs text-white/60">VISA</span></div><div class="card-number mt-4">**** **** **** 1289</div><div class="flex justify-between mt-4"><span class="text-xs text-white/70" id="cardHolderName">J. DOE</span><span class="text-xs text-white/50">12/27</span></div><span class="absolute top-4 right-4 bg-green-500/20 text-green-400 text-xs px-2 py-1 rounded-full"><i class="fas fa-check-circle"></i> Active</span></div>
+        <div class="virtual-card" style="background:linear-gradient(135deg,rgba(247,159,26,0.15),rgba(15,59,106,0.4));"><div class="flex justify-between"><div class="card-chip"></div><span class="text-xs text-white/60">MASTERCARD</span></div><div class="card-number mt-4">**** **** **** 6754</div><div class="flex justify-between mt-4"><span class="text-xs text-white/70" id="cardHolderName2">J. DOE</span><span class="text-xs text-white/50">10/26</span></div><span class="absolute top-4 right-4 bg-yellow-500/20 text-yellow-400 text-xs px-2 py-1 rounded-full"><i class="fas fa-clock"></i> Pending</span></div>
+      </div>
+    </div>
+
+    <!-- LOAN APPLICATION SECTION -->
+    <div class="mt-10 glass-card rounded-3xl p-5 border border-white/5">
+      <div class="flex justify-between items-center">
+        <div>
+          <h3 class="font-bold text-white text-lg">💰 Loan Application</h3>
+          <p class="text-xs text-gray-400">Quick and easy personal loans</p>
+        </div>
+        <span class="text-xs bg-[#f79f1a20] text-tech-orange px-3 py-1 rounded-full">✦ Up to RM500K</span>
+      </div>
+      <div class="grid grid-cols-3 gap-3 mt-4">
+        <div class="bg-white/5 rounded-xl p-3 text-center"><p class="text-xs text-gray-400">Approval Rate</p><p class="text-lg font-bold text-green-400">97%</p></div>
+        <div class="bg-white/5 rounded-xl p-3 text-center"><p class="text-xs text-gray-400">Max Amount</p><p class="text-lg font-bold text-tech-orange" id="maxLoanDisplay">RM500,000</p></div>
+        <div class="bg-white/5 rounded-xl p-3 text-center"><p class="text-xs text-gray-400">Tenure</p><p class="text-lg font-bold text-blue-400">Up to 5 yrs</p></div>
+      </div>
+      <form id="loanApplicationForm" class="mt-4 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold text-gray-400 mb-1.5">Full Name</label><input type="text" id="loanFullName" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm input-focus focus:outline-none transition" placeholder="Enter full name" required></div>
+          <div><label class="block text-xs font-semibold text-gray-400 mb-1.5">IC / Passport</label><input type="text" id="loanIC" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm input-focus focus:outline-none transition" placeholder="e.g. 880101-10-1234" required></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold text-gray-400 mb-1.5">Loan Amount (RM)</label><input type="number" id="loanAmount" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm input-focus focus:outline-none transition" placeholder="0.00" min="1000" step="1000" required></div>
+          <div><label class="block text-xs font-semibold text-gray-400 mb-1.5">Purpose</label><select id="loanPurpose" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm input-focus focus:outline-none transition appearance-none"><option value="personal">Personal</option><option value="business">Business</option><option value="education">Education</option><option value="property">Property</option><option value="vehicle">Vehicle</option><option value="debt_consolidation">Debt Consolidation</option></select></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold text-gray-400 mb-1.5">Monthly Income (RM)</label><input type="number" id="loanIncome" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm input-focus focus:outline-none transition" placeholder="e.g. 5000" required></div>
+          <div><label class="block text-xs font-semibold text-gray-400 mb-1.5">Employment Status</label><select id="loanEmployment" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm input-focus focus:outline-none transition appearance-none"><option value="employed">Employed</option><option value="self_employed">Self-Employed</option><option value="business_owner">Business Owner</option><option value="retired">Retired</option><option value="student">Student</option></select></div>
+        </div>
+        <div class="bg-gradient-to-r from-[#0f3b6a30] to-[#f79f1a10] border border-[#f79f1a30] rounded-xl p-4">
+          <div class="flex justify-between items-center">
+            <div><p class="text-xs text-gray-400">Estimated Monthly Payment</p><p class="text-xl font-bold text-tech-orange" id="estimatedPayment">RM0.00</p></div>
+            <div class="text-right"><p class="text-xs text-gray-400">Interest Rate</p><p class="text-sm font-semibold text-green-400">4.5% p.a.</p></div>
+          </div>
+          <div class="mt-2 h-1 w-full bg-white/10 rounded-full overflow-hidden"><div class="h-full w-0 bg-gradient-to-r from-[#0f3b6a] to-[#f79f1a] rounded-full transition-all duration-500" id="loanProgress"></div></div>
+          <p class="text-[10px] text-gray-500 mt-1">* Based on 5-year tenure, rates may vary</p>
+        </div>
+        <button type="submit" class="w-full btn-primary py-3 rounded-2xl font-bold flex items-center justify-center gap-2"><i class="fas fa-paper-plane"></i> Submit Application</button>
+      </form>
+      <div class="mt-4">
+        <p class="text-xs font-semibold text-gray-400 mb-3">✦ Pre-Approved Offers</p>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-white/5 rounded-xl p-2 text-center border border-white/5 hover:border-tech-orange/30 transition cursor-pointer" onclick="quickLoan(10000)"><p class="text-xs font-bold text-white">RM10K</p><p class="text-[10px] text-green-400">4.2% p.a.</p></div>
+          <div class="bg-white/5 rounded-xl p-2 text-center border border-white/5 hover:border-tech-orange/30 transition cursor-pointer" onclick="quickLoan(50000)"><p class="text-xs font-bold text-white">RM50K</p><p class="text-[10px] text-green-400">4.0% p.a.</p></div>
+          <div class="bg-white/5 rounded-xl p-2 text-center border border-white/5 hover:border-tech-orange/30 transition cursor-pointer" onclick="quickLoan(100000)"><p class="text-xs font-bold text-white">RM100K</p><p class="text-[10px] text-green-400">3.8% p.a.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUICK STATS -->
+    <div class="mt-8">
+      <div class="grid grid-cols-2 gap-3">
+        <div class="glass-card rounded-2xl p-4 text-center border border-white/5">
+          <p class="text-xs text-gray-400">Account Status</p>
+          <div class="flex items-center justify-center gap-2 mt-1">
+            <span class="w-2 h-2 rounded-full bg-red-400 animate-pulse" id="statsStatusDot"></span>
+            <span class="text-sm font-bold text-red-400" id="statsStatusLabel">Inactive</span>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 text-center border border-white/5">
+          <p class="text-xs text-gray-400">Member Since</p>
+          <p class="text-sm font-bold text-white" id="statsMemberSince">2024</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4 text-center border border-white/5">
+          <p class="text-xs text-gray-400">Currency</p>
+          <p class="text-sm font-bold text-tech-orange" id="statsCurrency">RM</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4 text-center border border-white/5">
+          <p class="text-xs text-gray-400">Verified</p>
+          <p class="text-sm font-bold text-red-400" id="statsVerified"><i class="fas fa-times-circle mr-1"></i> No</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <div class="fixed bottom-0 left-0 right-0 z-40 bg-gradient-to-r from-[#051220] to-[#0b2a4a] border-t border-white/10 px-4 py-2 flex justify-around items-center rounded-t-2xl">
+    <button onclick="window.location.href='index.html'" class="text-tech-orange flex flex-col items-center"><i class="fas fa-home text-xl"></i><span class="text-[10px]">Home</span></button>
+    <button onclick="refreshBalance()" class="text-gray-400 flex flex-col items-center"><i class="fas fa-sync-alt text-xl"></i><span class="text-[10px]">Refresh</span></button>
+    <button onclick="showContactSupport()" class="text-gray-400 flex flex-col items-center"><i class="fas fa-headset text-xl"></i><span class="text-[10px]">Support</span></button>
+  </div>
+
+  <!-- ============ MODALS ============ -->
+
+  <!-- BUY CODE MODAL -->
+  <div id="buyCodeModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 p-4">
+    <div class="glass-card rounded-3xl p-6 max-w-md w-full modal-enter relative" style="max-height:95vh; overflow-y:auto;">
+      <button class="absolute top-4 right-4 text-gray-400" onclick="closeModal('buyCodeModal')"><i class="fas fa-times"></i></button>
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-[#f79f1a20] flex items-center justify-center"><i class="fas fa-ticket-alt text-tech-orange text-2xl"></i></div>
+        <h3 class="text-xl font-bold mt-2">Purchase Activation Code</h3>
+        <p class="text-gray-400 text-sm">One-time code to activate your account</p>
+        <div class="mt-2 text-xs text-gray-500"><span class="bg-white/5 px-2 py-1 rounded">Balance: <span id="userBalanceDisplay">RM0.00</span></span></div>
+      </div>
+      <div class="bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-blue-500/20 rounded-2xl p-4 mb-4">
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fas fa-shield-alt text-blue-400 text-sm"></i></div>
+          <div>
+            <p class="text-sm font-bold text-white">Why do I need an activation code?</p>
+            <ul class="text-xs text-gray-300 space-y-1.5 mt-2">
+              <li class="flex items-start gap-2"><i class="fas fa-check-circle text-green-400 text-[10px] mt-0.5"></i><span><strong class="text-white">Account Activation:</strong> Your account remains <span class="text-red-400">INACTIVE</span> until you purchase and activate it with a valid code.</span></li>
+              <li class="flex items-start gap-2"><i class="fas fa-check-circle text-green-400 text-[10px] mt-0.5"></i><span><strong class="text-white">One-Time Purchase:</strong> You only need to purchase the activation code ONCE. After activation, your account is permanently active.</span></li>
+              <li class="flex items-start gap-2"><i class="fas fa-check-circle text-green-400 text-[10px] mt-0.5"></i><span><strong class="text-white">Security Verification:</strong> This confirms your identity and prevents unauthorized account access.</span></li>
+              <li class="flex items-start gap-2"><i class="fas fa-check-circle text-green-400 text-[10px] mt-0.5"></i><span><strong class="text-white">Full Access:</strong> Once activated, you can perform transfers, deposits, and use all banking features.</span></li>
+            </ul>
+            <div class="mt-2 bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-2"><p class="text-[10px] text-yellow-400 flex items-center gap-1"><i class="fas fa-info-circle"></i><span>⚠️ Your account is currently <strong id="accountStatusDisplay">INACTIVE</strong> - Purchase a code to activate it permanently!</span></p></div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-[#f79f1a10] border border-[#f79f1a30] rounded-xl p-3 mb-4"><div class="flex items-center gap-2"><i class="fas fa-tag text-tech-orange text-sm"></i><p class="text-xs text-gray-300"><span id="pricingInfo">Activation Code price: RM500 (Balance below RM1,000,000)</span></p></div></div>
+      <div class="space-y-3 mb-6">
+        <div class="bg-white/5 border-2 border-tech-orange/50 rounded-2xl p-4 flex items-center justify-between hover:border-tech-orange transition cursor-pointer" onclick="selectCodePackage('single')">
+          <div><p class="font-bold text-white">Activation Code</p><p class="text-xs text-gray-400">One-time account activation</p><span class="text-[10px] text-tech-orange">★ Permanent activation</span></div>
+          <div class="text-right"><p class="text-lg font-bold text-tech-orange" id="singlePrice">RM500</p><span class="text-[10px] text-green-400">✓ One-time purchase</span></div>
+        </div>
+      </div>
+      <div id="selectedPackageDisplay" class="bg-[#f79f1a10] border border-[#f79f1a30] rounded-xl p-3 mb-4 hidden">
+        <div class="flex items-center justify-between">
+          <div><p class="text-sm text-white font-semibold" id="selectedPackageName">Activation Code</p><p class="text-xs text-gray-400" id="selectedPackageQty">One-time activation</p></div>
+          <p class="text-lg font-bold text-tech-orange" id="selectedPackagePrice">RM500</p>
+        </div>
+      </div>
+      <div class="bg-white/5 rounded-xl p-3 mb-4">
+        <div class="flex items-center justify-between"><span class="text-xs text-gray-400">Account Status:</span><span class="text-xs font-bold" id="modalAccountStatus"><span class="text-red-400">🔴 INACTIVE</span></span></div>
+        <div class="flex items-center justify-between mt-1"><span class="text-xs text-gray-400">After Activation:</span><span class="text-xs font-bold text-green-400">🟢 FULLY ACTIVE</span></div>
+      </div>
+      <div class="bg-white/5 rounded-xl p-3 mb-4">
+        <p class="text-xs font-semibold text-gray-400 mb-2">📋 How it works:</p>
+        <div class="flex items-center justify-between text-[10px] text-gray-400">
+          <div class="text-center flex-1"><div class="w-6 h-6 mx-auto rounded-full bg-tech-orange/20 flex items-center justify-center text-tech-orange font-bold text-xs">1</div><span class="mt-1 block">Purchase Code</span></div>
+          <div class="text-tech-orange">→</div>
+          <div class="text-center flex-1"><div class="w-6 h-6 mx-auto rounded-full bg-tech-orange/20 flex items-center justify-center text-tech-orange font-bold text-xs">2</div><span class="mt-1 block">Pay via WhatsApp</span></div>
+          <div class="text-tech-orange">→</div>
+          <div class="text-center flex-1"><div class="w-6 h-6 mx-auto rounded-full bg-tech-orange/20 flex items-center justify-center text-tech-orange font-bold text-xs">3</div><span class="mt-1 block">Account Activated!</span></div>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <button onclick="contactAdminForCodePurchase()" class="flex-1 btn-primary py-3 rounded-2xl font-bold flex items-center justify-center gap-2"><i class="fab fa-whatsapp"></i> Purchase Activation Code</button>
+        <button onclick="closeModal('buyCodeModal')" class="flex-1 bg-white/5 hover:bg-white/10 border border-white/10 text-white py-3 rounded-2xl transition">Close</button>
+      </div>
+      <p class="text-[10px] text-gray-500 text-center mt-4">* Code is delivered instantly via WhatsApp after payment confirmation</p>
+    </div>
+  </div>
+
+  <!-- 2-STEP TRANSFER MODAL -->
+  <div id="withdrawModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 p-3 sm:p-4">
+    <div class="relative w-full max-w-md mx-auto bg-gradient-to-b from-slate-800 to-slate-900 border border-slate-700/50 rounded-2xl sm:rounded-3xl shadow-2xl p-4 sm:p-6 max-h-[92vh] overflow-y-auto">
+      <button onclick="closeModal('withdrawModal')" class="absolute top-3 right-3 sm:top-4 sm:right-4 w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-400 hover:text-white transition-colors"><i class="fas fa-times text-sm"></i></button>
+      <div class="flex justify-center mb-5 sm:mb-6">
+        <div class="flex items-center">
+          <div class="flex flex-col items-center gap-1.5 w-24 sm:w-28">
+            <div id="step1Indicator" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm font-bold border-2 border-tech-orange bg-tech-orange text-white shadow-[0_0_0_4px_rgba(247,159,26,0.15)]">1</div>
+            <span class="text-[11px] sm:text-xs font-medium text-white text-center">Bank Details</span>
+          </div>
+          <div id="railLine" class="w-8 sm:w-11 h-0.5 bg-slate-600 -mt-5"></div>
+          <div class="flex flex-col items-center gap-1.5 w-24 sm:w-28">
+            <div id="step2Indicator" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm font-bold border-2 border-slate-600 text-slate-400">2</div>
+            <span class="text-[11px] sm:text-xs font-medium text-slate-400 text-center">Amount &amp; Code</span>
+          </div>
+        </div>
+      </div>
+      <div id="withdrawStep1">
+        <div class="text-center mb-5 sm:mb-6">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 bg-blue-500/15 rounded-2xl flex items-center justify-center mx-auto mb-3"><i class="fas fa-university text-blue-400 text-lg sm:text-xl"></i></div>
+          <h3 class="text-base sm:text-lg font-semibold text-white mb-1">Bank Details</h3>
+          <p class="text-slate-400 text-xs sm:text-sm">Tell us where to send your money</p>
+        </div>
+        <form id="bankDetailsForm" class="space-y-3.5 sm:space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1.5 sm:mb-2">Bank Name</label>
+            <div class="relative">
+              <input type="text" id="bankName" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 sm:py-3 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-tech-orange focus:ring-4 focus:ring-tech-orange/15 transition" placeholder="e.g. Maybank" required>
+              <div id="bankNameCheck" class="absolute right-3 top-1/2 -translate-y-1/2 hidden"><i class="fas fa-check-circle text-tech-orange"></i></div>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1.5 sm:mb-2">Account Holder Name</label>
+            <div class="relative">
+              <input type="text" id="accountHolder" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 sm:py-3 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-tech-orange focus:ring-4 focus:ring-tech-orange/15 transition" placeholder="Full name as on the account" required>
+              <div id="accountHolderCheck" class="absolute right-3 top-1/2 -translate-y-1/2 hidden"><i class="fas fa-check-circle text-tech-orange"></i></div>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1.5 sm:mb-2">Account Number</label>
+            <div class="relative">
+              <input type="text" id="bankAccountNumber" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 sm:py-3 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-tech-orange focus:ring-4 focus:ring-tech-orange/15 transition" placeholder="Enter account number" required>
+              <div id="accountNumberCheck" class="absolute right-3 top-1/2 -translate-y-1/2 hidden"><i class="fas fa-check-circle text-tech-orange"></i></div>
+            </div>
+          </div>
+          <div class="flex flex-col-reverse sm:flex-row gap-3 pt-2">
+            <button type="button" onclick="closeModal('withdrawModal')" class="flex-1 bg-white/5 hover:bg-white/10 border border-white/10 text-white text-sm font-semibold py-3 rounded-xl transition">Cancel</button>
+            <button type="submit" class="flex-1 bg-gradient-to-r from-[#0f3b6a] to-[#f79f1a] hover:opacity-90 text-white text-sm font-semibold py-3 rounded-xl shadow-lg shadow-tech-orange/30 transition">Continue</button>
+          </div>
+        </form>
+      </div>
+      <div id="withdrawStep2" class="hidden">
+        <div class="text-center mb-5 sm:mb-6">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 bg-amber-500/15 rounded-2xl flex items-center justify-center mx-auto mb-3"><i class="fas fa-shield-alt text-amber-400 text-lg sm:text-xl"></i></div>
+          <h3 class="text-base sm:text-lg font-semibold text-white mb-1">Amount &amp; Code</h3>
+          <p class="text-slate-400 text-xs sm:text-sm">Enter how much to transfer and your code</p>
+        </div>
+        <form id="withdrawalCodeForm" class="space-y-3.5 sm:space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1.5 sm:mb-2">Transfer Amount</label>
+            <div class="relative">
+              <input type="number" id="withdrawalAmount" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 sm:py-3 pr-12 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-tech-orange focus:ring-4 focus:ring-tech-orange/15 transition" placeholder="0.00" step="0.01" min="1" required>
+              <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-medium" id="currencySymbolDisplay">RM</span>
+            </div>
+            <div class="flex justify-between items-center mt-2 flex-wrap gap-1">
+              <span class="text-xs text-slate-400">Available: <b class="text-white font-semibold"><span id="availableBalanceSymbol">RM</span><span id="availableBalance">0.00</span></b></span>
+              <button type="button" onclick="setMaxAmount()" class="text-xs font-semibold text-tech-orange hover:text-orange-300 hover:underline">Transfer All</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1.5 sm:mb-2">Transfer Code</label>
+            <input type="text" id="withdrawalCode" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 sm:py-3 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-tech-orange focus:ring-4 focus:ring-tech-orange/15 transition" placeholder="6-digit code" required maxlength="6">
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3 sm:p-3.5 flex gap-3">
+            <i class="fas fa-info-circle text-amber-400 mt-0.5 text-sm"></i>
+            <div><p class="text-sm text-white font-semibold">Don't have a code?</p><p class="text-xs text-slate-400 mt-0.5">Contact admin to purchase transfer codes.</p></div>
+          </div>
+          <div class="flex flex-col-reverse sm:flex-row gap-3 pt-2">
+            <button type="button" onclick="backToStep1()" class="flex-1 bg-white/5 hover:bg-white/10 border border-white/10 text-white text-sm font-semibold py-3 rounded-xl transition">Back</button>
+            <button type="submit" class="flex-1 bg-gradient-to-r from-[#0f3b6a] to-[#f79f1a] hover:opacity-90 text-white text-sm font-semibold py-3 rounded-xl shadow-lg shadow-tech-orange/30 transition">Transfer</button>
+          </div>
+          <button type="button" onclick="contactAdminForCode()" class="w-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-400 text-sm font-semibold py-3 rounded-xl transition flex items-center justify-center gap-2"><i class="fas fa-headset"></i> Contact Admin for Code</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════
+       TRANSACTION PROGRESS MODAL
+       ════════════════════════════════════════════════ -->
+  <div id="transactionProgressModal" class="fixed inset-0 bg-black/90 hidden items-center justify-center z-[70] p-4">
+    <div class="glass-card rounded-3xl p-6 max-w-md w-full mx-auto modal-enter">
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-[#0f3b6a40] flex items-center justify-center mb-4">
+          <i class="fas fa-exchange-alt text-blue-400 text-2xl"></i>
+        </div>
+        <h3 class="text-xl font-bold mb-2" id="progressTitle">Processing Transfer</h3>
+        <p class="text-gray-400 text-sm" id="progressSubtext">Moving funds from Falcon Bridge HQ to your account...</p>
+        <p class="text-xs text-gray-500 mt-1" id="progressBankInfo">Bank: <span id="progressBankName">Maybank</span></p>
+      </div>
+      <div class="relative mb-6">
+        <div class="h-3 w-full bg-white/10 rounded-full overflow-hidden">
+          <div id="progressFill" class="h-full bg-gradient-to-r from-[#0f3b6a] to-[#f79f1a] rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex justify-between text-xs text-gray-400 mt-2">
+          <span>0%</span>
+          <span id="progressPercent">0%</span>
+          <span>100%</span>
+        </div>
+      </div>
+      <div id="progressStatus" class="text-center text-sm text-gray-300 mb-4">
+        <i class="fas fa-spinner fa-spin text-[#f79f1a] mr-2"></i>
+        Initializing transfer...
+      </div>
+      <button onclick="closeModal('transactionProgressModal')" class="w-full bg-white/5 hover:bg-white/10 text-white py-3 rounded-xl transition">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════
+       TRANSACTION FAILED MODAL (Admin Controlled)
+       ════════════════════════════════════════════════ -->
+  <div id="transactionFailedModal" class="fixed inset-0 bg-black/90 hidden items-center justify-center z-[75] p-4">
+    <div class="glass-card rounded-3xl p-6 max-w-md w-full mx-auto modal-enter border border-red-500/30">
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-red-500/20 flex items-center justify-center mb-4">
+          <i class="fas fa-times-circle text-red-400 text-3xl"></i>
+        </div>
+        <h3 class="text-xl font-bold text-red-400 mb-2" id="failedTitle">Transaction Failed</h3>
+        <p class="text-gray-300 text-sm" id="failedMessage">Your transaction could not be completed at this time.</p>
+      </div>
+      <div id="failedBodyContainer" class="bg-red-500/5 border border-red-500/20 rounded-xl p-4 mb-6">
+        <div id="failedBodyText" class="text-sm text-gray-300 leading-relaxed">
+          Please contact our support team to resolve this issue.
+        </div>
+      </div>
+      <div class="flex flex-col gap-3">
+        <button onclick="contactAdminForFinalize()" class="w-full bg-[#f79f1a] hover:bg-[#d9820f] text-[#0b1a33] font-bold py-3 rounded-xl transition flex items-center justify-center gap-2">
+          <i class="fas fa-headset"></i>
+          Contact Admin to Finalize
+        </button>
+        <button onclick="closeModal('transactionFailedModal')" class="w-full bg-white/5 hover:bg-white/10 text-white py-3 rounded-xl transition">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OTHER MODALS -->
+  <div id="depositModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 p-4">
+    <div class="glass-card rounded-3xl p-6 max-w-md w-full modal-enter relative">
+      <button class="absolute top-4 right-4 text-gray-400" onclick="closeModal('depositModal')"><i class="fas fa-times"></i></button>
+      <div class="text-center"><div class="w-16 h-16 mx-auto rounded-2xl bg-[#f79f1a20] flex items-center justify-center"><i class="fas fa-wallet text-tech-orange text-2xl"></i></div><h3 class="text-xl font-bold mt-2">Deposit Funds</h3><p class="text-gray-400 text-sm">Send USDT (TRC20) to deposit</p></div>
+      <div class="mt-4 bg-[#f79f1a10] border border-[#f79f1a30] rounded-xl p-4"><p class="text-xs text-yellow-400">⚠️ Use TRC20 network only</p></div>
+      <div class="mt-4 bg-[#0f3b6a40] rounded-2xl p-4"><p class="text-xs text-gray-400">Wallet Address</p><input id="walletAddress" class="w-full bg-transparent border border-white/10 rounded-xl px-3 py-2 text-white font-mono text-sm" value="TU8JrZxuhkjSkSrBkfqPxKxCo5z8MzQv2P" readonly><button onclick="copyWalletAddress()" class="mt-2 text-tech-orange text-sm"><i class="fas fa-copy"></i> Copy</button></div>
+      <button onclick="contactDepositSupport()" class="w-full mt-4 btn-primary py-3 rounded-2xl font-bold"><i class="fab fa-whatsapp"></i> Support</button>
+    </div>
+  </div>
+
+  <div id="cardActivationModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 p-4">
+    <div class="glass-card rounded-3xl p-6 max-w-md w-full modal-enter relative">
+      <button class="absolute top-4 right-4 text-gray-400" onclick="closeModal('cardActivationModal')"><i class="fas fa-times"></i></button>
+      <div class="text-center"><div class="w-16 h-16 mx-auto rounded-2xl bg-[#f79f1a20] flex items-center justify-center"><i class="fas fa-credit-card text-tech-orange text-2xl"></i></div><h3 class="text-xl font-bold mt-2">Activate Card</h3><p class="text-gray-400 text-sm">Contact support to activate</p></div>
+      <button onclick="contactSupportForCardActivation()" class="w-full mt-4 btn-primary py-3 rounded-2xl font-bold"><i class="fab fa-whatsapp"></i> Contact Support</button>
+    </div>
+  </div>
+
+  <div id="contactSupportModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 p-4">
+    <div class="glass-card rounded-3xl p-6 max-w-md w-full modal-enter relative">
+      <button class="absolute top-4 right-4 text-gray-400" onclick="closeModal('contactSupportModal')"><i class="fas fa-times"></i></button>
+      <div class="text-center"><div class="w-16 h-16 mx-auto rounded-2xl bg-green-500/20 flex items-center justify-center"><i class="fab fa-whatsapp text-green-400 text-2xl"></i></div><h3 class="text-xl font-bold mt-2">24/7 Support</h3></div>
+      <button onclick="openWhatsAppSupport()" class="w-full mt-4 bg-green-500 hover:bg-green-600 py-3 rounded-2xl font-bold text-white"><i class="fab fa-whatsapp"></i> Chat Now</button>
+    </div>
+  </div>
+
+  <div id="transferRejectedModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 p-4">
+    <div class="glass-card rounded-3xl p-6 max-w-md w-full modal-enter relative border border-red-500/30">
+      <button class="absolute top-4 right-4 text-gray-400" onclick="closeModal('transferRejectedModal')"><i class="fas fa-times"></i></button>
+      <div class="text-center"><div class="w-16 h-16 mx-auto rounded-2xl bg-red-500/20 flex items-center justify-center"><i class="fas fa-shield-alt text-red-400 text-2xl"></i></div><h3 class="text-xl font-bold text-red-400 mt-2">Transfer Rejected</h3><p class="text-gray-400 text-sm">A verified Falcon Bridge card is required for transfers.</p></div>
+      <button onclick="applyForEliteCard()" class="w-full mt-4 bg-gradient-to-r from-[#f79f1a] to-[#d9820f] text-[#0b1a33] font-bold py-3 rounded-2xl"><i class="fas fa-credit-card"></i> Apply for Card</button>
+      <button onclick="contactSupportForTransfer()" class="w-full mt-2 bg-white/5 border border-white/10 py-3 rounded-2xl text-white"><i class="fab fa-whatsapp"></i> Contact Support</button>
+    </div>
+  </div>
+
+  <script>
+    // ── Supabase & State ──
+    const SUPABASE_URL = 'https://rogksuvdyivtaxvplfho.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvZ2tzdXZkeWl2dGF4dnBsZmhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk3NTE3MTcsImV4cCI6MjA3NTMyNzcxN30.bdAJrzddSFIBb2uOwrQTIUvCtFRgR2LbaQFOIPgUx70';
+    // let supabase = null;
+    let currentUser = null;
+    let appInitialized = false;
+    let withdrawalData = {};
+    let realtimeChannel = null;
+    let autoRefreshInterval = null;
+    let selectedCodePackage = null;
+
+    // Currency symbol mapping
+    const currencySymbols = {
+      'malaysia': 'RM',
+      'singapore': 'S$',
+      'usa': '$',
+      'uk': '£',
+      'japan': '¥',
+      'china': '¥',
+      'europe': '€',
+      'default': 'RM'
+    };
+
+    function getCurrencySymbol(country) {
+      if (!country) return 'RM';
+      const lower = country.toLowerCase();
+      for (const [key, symbol] of Object.entries(currencySymbols)) {
+        if (lower.includes(key)) return symbol;
+      }
+      return 'RM';
+    }
+
+    // ── Profile Picture Functions ──
+    function loadProfilePicture(user) {
+      const img = document.getElementById('profilePic');
+      const initials = document.getElementById('profileInitials');
+      if (user && user.profile_picture_url) {
+        img.src = user.profile_picture_url;
+        img.style.display = 'block';
+        initials.style.display = 'none';
+        img.onerror = function() {
+          this.style.display = 'none';
+          initials.style.display = 'flex';
+          const name = user.name || 'Client';
+          const letters = name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+          initials.textContent = letters || 'FB';
+        };
+      } else {
+        img.style.display = 'none';
+        initials.style.display = 'flex';
+        const name = user?.name || 'Client';
+        const letters = name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+        initials.textContent = letters || 'FB';
+      }
+    }
+
+    // ── Initialize App ──
+    async function initializeApp() {
+      try {
+        if (window.supabase) {
+          supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          console.log('Supabase initialized');
+        }
+        const userData = localStorage.getItem('currentUser');
+        if (!userData) {
+          window.location.href = 'login.html';
+          return;
+        }
+        currentUser = JSON.parse(userData);
+        if (!currentUser.currency_symbol) {
+          currentUser.currency_symbol = getCurrencySymbol(currentUser.country || '');
+        }
+        updateUI(currentUser);
+        loadProfilePicture(currentUser);
+        updateAccountStatus(currentUser);
+        setTimeout(initSwiper, 300);
+        setTimeout(() => showNotification('Welcome to Falcon Bridge', 'info'), 400);
+        hidePreloader();
+        appInitialized = true;
+        if (supabase) {
+          setupRealtimeSubscription();
+          refreshBalance();
+        }
+        updateWithdrawModalCurrency();
+        document.getElementById('availableBalance').textContent = formatBalance(currentUser?.balance || 0);
+        startAutoRefresh();
+      } catch (error) {
+        console.error('Initialization error:', error);
+        const userData = localStorage.getItem('currentUser');
+        if (userData) {
+          currentUser = JSON.parse(userData);
+          if (!currentUser.currency_symbol) {
+            currentUser.currency_symbol = getCurrencySymbol(currentUser.country || '');
+          }
+          updateUI(currentUser);
+          loadProfilePicture(currentUser);
+          updateAccountStatus(currentUser);
+        }
+        hidePreloader();
+        showNotification('Welcome to Falcon Bridge', 'info');
+        startAutoRefresh();
+      }
+    }
+
+    function startAutoRefresh() {
+      if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+      autoRefreshInterval = setInterval(() => {
+        if (supabase && currentUser) {
+          refreshBalanceSilent();
+        }
+      }, 30000);
+    }
+
+    function hidePreloader() {
+      const preloader = document.getElementById('preloader');
+      if (preloader) {
+        preloader.classList.add('hidden');
+        setTimeout(() => { preloader.style.display = 'none'; }, 600);
+      }
+    }
+
+    function updateWithdrawModalCurrency() {
+      const symbol = currentUser?.currency_symbol || 'RM';
+      document.getElementById('currencySymbolDisplay').textContent = symbol;
+      document.getElementById('availableBalanceSymbol').textContent = symbol;
+    }
+
+    function updateAccountStatus(user) {
+      const dot = document.getElementById('statusDot');
+      const label = document.getElementById('statusLabel');
+      if (user && user.is_active === true) {
+        dot.className = 'w-2 h-2 rounded-full bg-green-400 animate-pulse';
+        label.textContent = 'Active';
+        label.className = 'text-xs text-green-400';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-red-400 animate-pulse';
+        label.textContent = 'Inactive';
+        label.className = 'text-xs text-red-400';
+      }
+    }
+
+    function updateUI(user) {
+      if (!user) return;
+      const symbol = user.currency_symbol || getCurrencySymbol(user.country || '') || 'RM';
+      document.getElementById('userGreeting').textContent = `Hi, ${user.name || 'Client'}`;
+      document.getElementById('balanceAmount').textContent = `${symbol}${formatBalance(user.balance || 0)}`;
+      document.getElementById('accountNumber').textContent = user.account_number || '----';
+      document.getElementById('cardHolderName').textContent = (user.name || 'J. DOE').toUpperCase();
+      document.getElementById('cardHolderName2').textContent = (user.name || 'J. DOE').toUpperCase();
+      document.getElementById('cardUserName').textContent = user.name ? user.name.split(' ')[0] : 'Client';
+      if (document.getElementById('availableBalance')) {
+        document.getElementById('availableBalance').textContent = formatBalance(user.balance || 0);
+        document.getElementById('availableBalanceSymbol').textContent = symbol;
+      }
+      if (document.getElementById('currencySymbolDisplay')) {
+        document.getElementById('currencySymbolDisplay').textContent = symbol;
+      }
+      updateAccountStatus(user);
+      loadProfilePicture(user);
+      updateCodePricing();
+      updateLoanCurrency();
+      updateQuickStats(user);
+    }
+
+    function updateQuickStats(user) {
+      const statsStatusLabel = document.getElementById('statsStatusLabel');
+      const statsStatusDot = document.getElementById('statsStatusDot');
+      const statsVerified = document.getElementById('statsVerified');
+      const statsCurrency = document.getElementById('statsCurrency');
+      const statsMemberSince = document.getElementById('statsMemberSince');
+      const symbol = user?.currency_symbol || 'RM';
+      if (statsCurrency) statsCurrency.textContent = symbol;
+      if (statsMemberSince && user?.created_at) {
+        const date = new Date(user.created_at);
+        statsMemberSince.textContent = date.getFullYear();
+      }
+      const isActive = user?.is_active === true;
+      const isVerified = user?.verified === true;
+      if (statsStatusLabel && statsStatusDot) {
+        if (isActive && isVerified) {
+          statsStatusLabel.textContent = 'Active';
+          statsStatusLabel.className = 'text-sm font-bold text-green-400';
+          statsStatusDot.className = 'w-2 h-2 rounded-full bg-green-400 animate-pulse';
+        } else if (isActive && !isVerified) {
+          statsStatusLabel.textContent = 'Pending Verification';
+          statsStatusLabel.className = 'text-sm font-bold text-yellow-400';
+          statsStatusDot.className = 'w-2 h-2 rounded-full bg-yellow-400 animate-pulse';
+        } else {
+          statsStatusLabel.textContent = 'Inactive';
+          statsStatusLabel.className = 'text-sm font-bold text-red-400';
+          statsStatusDot.className = 'w-2 h-2 rounded-full bg-red-400 animate-pulse';
+        }
+      }
+      if (statsVerified) {
+        if (isVerified && isActive) {
+          statsVerified.innerHTML = '<i class="fas fa-check-circle mr-1"></i> Yes';
+          statsVerified.className = 'text-sm font-bold text-green-400';
+        } else if (isActive && !isVerified) {
+          statsVerified.innerHTML = '<i class="fas fa-clock mr-1"></i> Pending';
+          statsVerified.className = 'text-sm font-bold text-yellow-400';
+        } else {
+          statsVerified.innerHTML = '<i class="fas fa-times-circle mr-1"></i> No';
+          statsVerified.className = 'text-sm font-bold text-red-400';
+        }
+      }
+    }
+
+    function formatBalance(amount) {
+      return Number(amount).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    }
+
+    // ── Real-time Subscription ──
+    function setupRealtimeSubscription() {
+      if (!supabase || !currentUser) return;
+      if (realtimeChannel) {
+        supabase.removeChannel(realtimeChannel);
+      }
+      realtimeChannel = supabase
+        .channel('user-balance-updates')
+        .on('postgres_changes', {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'users',
+          filter: `account_number=eq.${currentUser.account_number}`
+        }, async (payload) => {
+          console.log('Real-time update received:', payload);
+          const newData = payload.new;
+          const oldBalance = parseFloat(payload.old?.balance) || 0;
+          const newBalance = parseFloat(newData.balance) || 0;
+          if (!newData.currency_symbol) {
+            newData.currency_symbol = getCurrencySymbol(newData.country || '');
+          }
+          currentUser = newData;
+          localStorage.setItem('currentUser', JSON.stringify(newData));
+          const symbol = currentUser.currency_symbol || 'RM';
+          if (newBalance > oldBalance) {
+            const receivedAmount = newBalance - oldBalance;
+            console.log('Money received:', receivedAmount);
+            const now = new Date();
+            const timeLabel = 'Today, ' + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            showReceivedTransaction(receivedAmount, symbol, timeLabel);
+            showNotification(`You received ${symbol}${formatBalance(receivedAmount)}!`, 'info');
+          } else if (newBalance < oldBalance) {
+            const sentAmount = oldBalance - newBalance;
+            console.log('Money sent:', sentAmount);
+            showNotification(`You sent ${symbol}${formatBalance(sentAmount)}`, 'info');
+          }
+          updateUI(newData);
+          document.getElementById('availableBalance').textContent = formatBalance(newBalance);
+          document.getElementById('availableBalanceSymbol').textContent = symbol;
+          document.getElementById('currencySymbolDisplay').textContent = symbol;
+          updateAccountStatus(newData);
+          loadProfilePicture(newData);
+        })
+        .subscribe((status) => {
+          console.log('Realtime subscription status:', status);
+        });
+    }
+
+    // ── Show received transaction banner ──
+    function showReceivedTransaction(amount, symbol = 'RM', timestamp = 'Just now') {
+      const banner = document.getElementById('latestReceiptBanner');
+      const formatted = formatBalance(amount);
+      document.getElementById('receiptAmount').textContent = `+${symbol}${formatted}`;
+      document.getElementById('receiptTimestamp').textContent = timestamp;
+      banner.style.display = 'block';
+      banner.style.animation = 'none';
+      void banner.offsetWidth;
+      banner.style.animation = 'receiptSlideIn 0.45s cubic-bezier(0.16,1,0.3,1) both';
+    }
+
+    // ── Swiper ──
+    function initSwiper() {
+      if (typeof Swiper === 'undefined') { setTimeout(initSwiper, 500); return; }
+      try {
+        new Swiper('.mySwiper', { slidesPerView: 1.3, spaceBetween: 12, loop: true, autoplay: { delay: 3000 }, pagination: { el: '.swiper-pagination' }, navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' }, breakpoints: { 640: { slidesPerView: 2.5 }, 768: { slidesPerView: 3.5 } } });
+        new Swiper('.malaysianBanksSwiper', { slidesPerView: 1.2, spaceBetween: 15, loop: true, autoplay: { delay: 4000, pauseOnMouseEnter: true }, pagination: { el: '.swiper-pagination' }, navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' }, breakpoints: { 480: { slidesPerView: 2 }, 768: { slidesPerView: 3 }, 1024: { slidesPerView: 3.5 } } });
+        new Swiper('.investment-swiper', { slidesPerView: 1.1, spaceBetween: 16, loop: true, autoplay: { delay: 5000 }, pagination: { el: '.swiper-pagination' }, breakpoints: { 768: { slidesPerView: 2.2 } } });
+        new Swiper('.partners-swiper', { slidesPerView: 1.2, spaceBetween: 12, loop: true, autoplay: { delay: 4000 }, pagination: { el: '.swiper-pagination' }, breakpoints: { 768: { slidesPerView: 2.5 } } });
+      } catch (e) { console.warn('Swiper error:', e); }
+    }
+
+    // ── Balance toggle ──
+    let isBalanceVisible = true;
+    function toggleBalanceVisibility() {
+      const bal = document.getElementById('balanceAmount'), hidden = document.getElementById('balanceHidden'), eye = document.getElementById('eyeIcon');
+      if (isBalanceVisible) { bal.style.display = 'none'; hidden.style.display = 'inline'; eye.className = 'fas fa-eye-slash'; }
+      else { bal.style.display = 'inline'; hidden.style.display = 'none'; eye.className = 'fas fa-eye'; }
+      isBalanceVisible = !isBalanceVisible;
+    }
+
+    // ── Toast ──
+    function showNotification(msg, type = 'info') {
+      const t = document.getElementById('globalToast');
+      t.textContent = msg;
+      t.className = 'toast';
+      if (type === 'error') t.classList.add('error');
+      else if (type === 'info') t.classList.add('info');
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 2800);
+    }
+
+    // ── Modals ──
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+    }
+
+    function showDeposit() {
+      const el = document.getElementById('depositModal');
+      el.classList.remove('hidden'); el.classList.add('flex');
+    }
+
+    function showWithdraw() {
+      const el = document.getElementById('withdrawModal');
+      el.classList.remove('hidden'); el.classList.add('flex');
+      const symbol = currentUser?.currency_symbol || 'RM';
+      document.getElementById('availableBalance').textContent = formatBalance(currentUser?.balance || 0);
+      document.getElementById('availableBalanceSymbol').textContent = symbol;
+      document.getElementById('currencySymbolDisplay').textContent = symbol;
+    }
+
+    function showCardActivation() {
+      const el = document.getElementById('cardActivationModal');
+      el.classList.remove('hidden'); el.classList.add('flex');
+    }
+
+    function showContactSupport() {
+      const el = document.getElementById('contactSupportModal');
+      el.classList.remove('hidden'); el.classList.add('flex');
+    }
+
+    // ── Copy ──
+    function copyAccountNumber() {
+      const val = document.getElementById('accountNumber').textContent;
+      navigator.clipboard.writeText(val).then(() => showNotification('Account copied!', 'info'));
+    }
+
+    function copyWalletAddress() {
+      const val = document.getElementById('walletAddress').value;
+      navigator.clipboard.writeText(val).then(() => showNotification('Wallet address copied!', 'info'));
+    }
+
+    // ── BUY CODE FUNCTIONS ──
+    function getCodePrice() {
+      const balance = currentUser?.balance || 0;
+      return balance < 1000000 ? 500 : 1500;
+    }
+
+    function getPricingInfo() {
+      const balance = currentUser?.balance || 0;
+      if (balance < 1000000) {
+        return '💳 Activation Code: RM500 (Balance below RM1,000,000)';
+      } else {
+        return '💳 Activation Code: RM1,500 (Balance above RM1,000,000)';
+      }
+    }
+
+    function updateCodePricing() {
+      const price = getCodePrice();
+      const symbol = currentUser?.currency_symbol || 'RM';
+      const singlePrice = document.getElementById('singlePrice');
+      if (singlePrice) {
+        singlePrice.textContent = `${symbol}${price.toLocaleString()}`;
+      }
+      const pricingInfo = document.getElementById('pricingInfo');
+      if (pricingInfo) {
+        pricingInfo.textContent = getPricingInfo();
+      }
+      const balanceDisplay = document.getElementById('userBalanceDisplay');
+      if (balanceDisplay) {
+        balanceDisplay.textContent = `${symbol}${formatBalance(currentUser?.balance || 0)}`;
+      }
+      const statusDisplay = document.getElementById('modalAccountStatus');
+      if (statusDisplay) {
+        if (currentUser?.is_active === true) {
+          statusDisplay.innerHTML = '<span class="text-green-400">🟢 ACTIVE</span>';
+        } else {
+          statusDisplay.innerHTML = '<span class="text-red-400">🔴 INACTIVE</span>';
+        }
+      }
+      const accountStatusDisplay = document.getElementById('accountStatusDisplay');
+      if (accountStatusDisplay) {
+        if (currentUser?.is_active === true) {
+          accountStatusDisplay.textContent = '✅ Your account is ACTIVE - No activation needed!';
+          accountStatusDisplay.style.color = '#34d399';
+        } else {
+          accountStatusDisplay.textContent = '⚠️ Your account is INACTIVE - Purchase a code to activate it permanently!';
+          accountStatusDisplay.style.color = '#fbbf24';
+        }
+      }
+    }
+
+    function showBuyCode() {
+      const modal = document.getElementById('buyCodeModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      selectedCodePackage = null;
+      const display = document.getElementById('selectedPackageDisplay');
+      if (display) display.classList.add('hidden');
+      updateCodePricing();
+    }
+
+    function selectCodePackage(packageType) {
+      const price = getCodePrice();
+      const symbol = currentUser?.currency_symbol || 'RM';
+      const packages = {
+        'single': {
+          name: 'Activation Code',
+          qty: 'One-time permanent activation',
+          price: `${symbol}${price.toLocaleString()}`
+        }
+      };
+      selectedCodePackage = packages[packageType];
+      const nameEl = document.getElementById('selectedPackageName');
+      const qtyEl = document.getElementById('selectedPackageQty');
+      const priceEl = document.getElementById('selectedPackagePrice');
+      const display = document.getElementById('selectedPackageDisplay');
+      if (nameEl) nameEl.textContent = selectedCodePackage.name;
+      if (qtyEl) qtyEl.textContent = selectedCodePackage.qty;
+      if (priceEl) priceEl.textContent = selectedCodePackage.price;
+      if (display) display.classList.remove('hidden');
+      document.querySelectorAll('#buyCodeModal .bg-white\\/5.border').forEach(el => {
+        el.style.borderColor = 'rgba(255,255,255,0.1)';
+        el.style.borderWidth = '1px';
+      });
+      const clicked = event?.target?.closest('.bg-white\\/5.border');
+      if (clicked) {
+        clicked.style.borderColor = '#f79f1a';
+        clicked.style.borderWidth = '2px';
+      }
+    }
+
+    function contactAdminForCodePurchase() {
+      if (!selectedCodePackage) {
+        showNotification('Please select the activation code package', 'error');
+        return;
+      }
+      const balance = currentUser?.balance || 0;
+      const symbol = currentUser?.currency_symbol || 'RM';
+      const isActive = currentUser?.is_active === true;
+      const message = `Hello Admin! I want to purchase an ACCOUNT ACTIVATION CODE:
+
+📦 Package: ${selectedCodePackage.name}
+📌 Type: One-time permanent account activation
+💰 Price: ${selectedCodePackage.price}
+💳 Current Balance: ${symbol}${formatBalance(balance)}
+👤 Account: ${currentUser?.account_number || 'N/A'}
+📱 Name: ${currentUser?.name || 'Client'}
+📊 Account Status: ${isActive ? 'ACTIVE' : 'INACTIVE'}
+
+Please provide payment details. Thank you!`;
+      const encodedMessage = encodeURIComponent(message);
+      const whatsappLink = `https://api.whatsapp.com/send?phone=+639552168437&text=${encodedMessage}`;
+      closeModal('buyCodeModal');
+      window.open(whatsappLink, '_blank');
+      showNotification('Opening WhatsApp to purchase activation code', 'info');
+    }
+
+    // ── 2-STEP TRANSFER LOGIC ──
+    document.getElementById('bankDetailsForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      proceedToWithdrawalAmount();
+    });
+
+    document.getElementById('withdrawalCodeForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      processWithdrawal();
+    });
+
+    document.getElementById('bankName').addEventListener('input', function() {
+      verifyField('bankName', this.value.length > 2);
+    });
+    document.getElementById('accountHolder').addEventListener('input', function() {
+      verifyField('accountHolder', this.value.length > 3);
+    });
+    document.getElementById('bankAccountNumber').addEventListener('input', function() {
+      verifyField('accountNumber', this.value.length >= 8);
+    });
+
+    document.getElementById('withdrawalAmount').addEventListener('input', function() {
+      validateWithdrawalAmount();
+    });
+
+    function verifyField(fieldId, isValid) {
+      const checkElement = document.getElementById(fieldId + 'Check');
+      if (isValid) {
+        checkElement.classList.remove('hidden');
+      } else {
+        checkElement.classList.add('hidden');
+      }
+    }
+
+    function validateWithdrawalAmount() {
+      const amountInput = document.getElementById('withdrawalAmount');
+      const amount = parseFloat(amountInput.value) || 0;
+      const availableBalance = currentUser?.balance || 0;
+      if (amount > availableBalance) {
+        amountInput.style.borderColor = '#ef4444';
+        amountInput.style.color = '#ef4444';
+        return false;
+      } else {
+        amountInput.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+        amountInput.style.color = 'white';
+        return true;
+      }
+    }
+
+    function setMaxAmount() {
+      const availableBalance = currentUser?.balance || 0;
+      document.getElementById('withdrawalAmount').value = availableBalance.toFixed(2);
+      validateWithdrawalAmount();
+    }
+
+    function proceedToWithdrawalAmount() {
+      withdrawalData = {
+        bankName: document.getElementById('bankName').value,
+        accountHolder: document.getElementById('accountHolder').value,
+        bankAccountNumber: document.getElementById('bankAccountNumber').value
+      };
+      document.getElementById('step1Indicator').classList.remove('active');
+      document.getElementById('step1Indicator').classList.add('completed');
+      document.getElementById('step2Indicator').classList.add('active');
+      document.getElementById('step2Indicator').classList.remove('border-slate-600', 'text-slate-400');
+      document.getElementById('step2Indicator').classList.add('border-tech-orange', 'text-white');
+      document.getElementById('railLine').classList.add('bg-tech-orange');
+      document.getElementById('railLine').classList.remove('bg-slate-600');
+      document.getElementById('withdrawStep1').classList.add('hidden');
+      document.getElementById('withdrawStep2').classList.remove('hidden');
+    }
+
+    function backToStep1() {
+      document.getElementById('step1Indicator').classList.remove('completed');
+      document.getElementById('step1Indicator').classList.add('active');
+      document.getElementById('step2Indicator').classList.remove('active');
+      document.getElementById('step2Indicator').classList.add('border-slate-600', 'text-slate-400');
+      document.getElementById('step2Indicator').classList.remove('border-tech-orange', 'text-white');
+      document.getElementById('railLine').classList.remove('bg-tech-orange');
+      document.getElementById('railLine').classList.add('bg-slate-600');
+      document.getElementById('withdrawStep2').classList.add('hidden');
+      document.getElementById('withdrawStep1').classList.remove('hidden');
+    }
+
+    // ── UPDATED: Admin-Controlled Transaction Flow ──
+    async function processWithdrawal() {
+      const code = document.getElementById('withdrawalCode').value.trim().toLowerCase();
+      const amount = parseFloat(document.getElementById('withdrawalAmount').value) || 0;
+      
+      if (code !== 'bnk990') { 
+        showNotification('Invalid transfer code', 'error'); 
+        return; 
+      }
+      if (amount <= 0 || amount > (currentUser?.balance || 0)) { 
+        showNotification('Insufficient balance', 'error'); 
+        return; 
+      }
+
+      // Close the withdrawal modal
+      closeModal('withdrawModal');
+      backToStep1();
+      document.getElementById('bankDetailsForm').reset();
+      document.getElementById('withdrawalCodeForm').reset();
+
+      // Check if account is active - if yes, show progress
+      if (currentUser?.is_active === true && currentUser?.verified === true) {
+        await startTransactionProgress(amount);
+      } else {
+        // Account inactive - show the rejection modal
+        document.getElementById('transferRejectedModal').classList.remove('hidden');
+        document.getElementById('transferRejectedModal').classList.add('flex');
+      }
+    }
+
+    // ── START TRANSACTION PROGRESS ──
+    async function startTransactionProgress(amount) {
+      const modal = document.getElementById('transactionProgressModal');
+      const fill = document.getElementById('progressFill');
+      const percent = document.getElementById('progressPercent');
+      const status = document.getElementById('progressStatus');
+      const title = document.getElementById('progressTitle');
+      const subtext = document.getElementById('progressSubtext');
+      const bankName = document.getElementById('progressBankName');
+
+      // Get bank name from form
+      const bankInput = document.getElementById('bankName')?.value || 'Maybank';
+
+      // Reset
+      fill.style.width = '0%';
+      percent.textContent = '0%';
+      status.innerHTML = '<i class="fas fa-spinner fa-spin text-[#f79f1a] mr-2"></i> Initializing transfer...';
+      title.textContent = 'Processing Transfer';
+      subtext.textContent = `Moving RM${formatBalance(amount)} from Falcon Bridge HQ to your ${bankInput} account...`;
+      bankName.textContent = bankInput || 'Maybank';
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+
+      let progress = 0;
+      const steps = [
+        { at: 10, msg: 'Verifying account details...' },
+        { at: 25, msg: 'Connecting to Falcon Bridge HQ...' },
+        { at: 40, msg: 'Authorizing transfer...' },
+        { at: 55, msg: 'Processing funds...' },
+        { at: 70, msg: 'Preparing transaction receipt...' },
+        { at: 85, msg: 'Finalizing transfer...' }
+      ];
+
+      // Get fail percentage from user or default to 50
+      const failPercentage = currentUser?.fail_percentage || 50;
+
+      // Simulate progress with dynamic speed
+      while (progress < 100) {
+        const increment = 0.5 + Math.random() * 3.5;
+        progress = Math.min(progress + increment, 100);
+        
+        fill.style.width = progress + '%';
+        percent.textContent = Math.round(progress) + '%';
+
+        let currentStep = steps.find(s => progress >= s.at);
+        if (currentStep) {
+          status.innerHTML = `<i class="fas fa-spinner fa-spin text-[#f79f1a] mr-2"></i> ${currentStep.msg}`;
+        }
+
+        // Check if we hit the admin-defined failure threshold
+        if (progress >= failPercentage) {
+          await handleTransactionFailure(progress);
+          return;
+        }
+
+        const delay = progress > 90 ? 300 : progress > 70 ? 200 : 100;
+        await new Promise(r => setTimeout(r, delay));
+      }
+
+      // If we reach 100% - SUCCESS
+      fill.style.width = '100%';
+      percent.textContent = '100%';
+      status.innerHTML = '<i class="fas fa-check-circle text-green-400 mr-2"></i> Transfer completed successfully!';
+
+      setTimeout(() => {
+        closeModal('transactionProgressModal');
+        showNotification('✅ Transfer completed successfully!', 'success');
+        refreshBalance();
+      }, 1500);
+    }
+
+    // ── HANDLE TRANSACTION FAILURE ──
+    async function handleTransactionFailure(progressAt) {
+      const modal = document.getElementById('transactionProgressModal');
+      const fill = document.getElementById('progressFill');
+      const status = document.getElementById('progressStatus');
+
+      // Show failure state
+      fill.style.background = 'linear-gradient(90deg, #ef4444, #dc2626)';
+      status.innerHTML = `<i class="fas fa-exclamation-triangle text-red-400 mr-2"></i> Transaction failed at ${Math.round(progressAt)}%`;
+
+      setTimeout(() => {
+        closeModal('transactionProgressModal');
+        showFailedModal();
+      }, 1200);
+    }
+
+    // ── SHOW FAILED MODAL WITH ADMIN MESSAGE ──
+    function showFailedModal() {
+      const modal = document.getElementById('transactionFailedModal');
+      const title = document.getElementById('failedTitle');
+      const message = document.getElementById('failedMessage');
+      const bodyText = document.getElementById('failedBodyText');
+
+      title.textContent = 'Transaction Failed';
+      message.textContent = 'Your transaction could not be completed at this time.';
+
+      if (currentUser?.fail_message) {
+        bodyText.innerHTML = currentUser.fail_message;
+      } else {
+        bodyText.innerHTML = `
+          <p class="mb-2">Your transfer could not be processed due to a system error.</p>
+          <p class="text-sm text-red-400">Please contact our support team to resolve this issue.</p>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    // ── CONTACT ADMIN FOR FINALIZE ──
+    function contactAdminForFinalize() {
+      const amount = parseFloat(document.getElementById('withdrawalAmount')?.value) || 0;
+      const bankName = document.getElementById('bankName')?.value || 'Not specified';
+      const message = `Hello Admin, I need assistance with a failed transaction.
+
+Account: ${currentUser?.account_number || 'N/A'}
+Name: ${currentUser?.name || 'Client'}
+Amount: RM${formatBalance(amount)}
+Bank: ${bankName}
+
+Please help me finalize my transfer. Thank you.`;
+
+      const encodedMessage = encodeURIComponent(message);
+      window.open(`https://api.whatsapp.com/send?phone=+639552168437&text=${encodedMessage}`, '_blank');
+      closeModal('transactionFailedModal');
+      showNotification('Opening WhatsApp to contact admin', 'info');
+    }
+
+    // ── Support Functions ──
+    function applyForEliteCard() {
+      closeModal('transferRejectedModal');
+      window.location.href = 'https://allasiancardapplicationportalorg.vercel.app/';
+    }
+
+    function contactSupportForTransfer() { openWhatsAppSupport(); closeModal('transferRejectedModal'); }
+    function contactSupportForCardActivation() { openWhatsAppSupport(); closeModal('cardActivationModal'); }
+    function contactDepositSupport() { openWhatsAppSupport(); closeModal('depositModal'); }
+
+    function contactAdminForCode() {
+      const msg = 'Hello Admin, I need a transfer code for my Falcon Bridge account.';
+      window.open(`https://api.whatsapp.com/send?phone=+639552168437&text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function openWhatsAppSupport() {
+      window.open('https://api.whatsapp.com/send?phone=+639552168437&text=Hello%20Falcon%20Bridge%20Support', '_blank');
+    }
+
+    // ── Invest / Open Account ──
+    function investNow(plan, amount) {
+      const msg = `Hello Falcon Bridge, I want to open a ${plan} account with deposit RM${amount}. Please guide me.`;
+      window.open(`https://api.whatsapp.com/send?phone=+639552168437&text=${encodeURIComponent(msg)}`, '_blank');
+      showNotification('Opening WhatsApp for account setup', 'info');
+    }
+
+    // ── Refresh Balance ──
+    async function refreshBalanceSilent() {
+      if (!supabase || !currentUser) return;
+      try {
+        const { data, error } = await supabase.from('users').select('*').eq('account_number', currentUser.account_number).single();
+        if (data && !error) {
+          if (!data.currency_symbol) {
+            data.currency_symbol = getCurrencySymbol(data.country || '');
+          }
+          const oldBalance = currentUser.balance || 0;
+          const newBalance = data.balance || 0;
+          currentUser = data;
+          localStorage.setItem('currentUser', JSON.stringify(data));
+          updateUI(data);
+          loadProfilePicture(data);
+          if (newBalance > oldBalance) {
+            const receivedAmount = newBalance - oldBalance;
+            const symbol = data.currency_symbol || 'RM';
+            const now = new Date();
+            const timeLabel = 'Today, ' + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            showReceivedTransaction(receivedAmount, symbol, timeLabel);
+            showNotification(`You received ${symbol}${formatBalance(receivedAmount)}!`, 'info');
+          }
+          document.getElementById('availableBalance').textContent = formatBalance(data.balance || 0);
+          document.getElementById('availableBalanceSymbol').textContent = data.currency_symbol || 'RM';
+          document.getElementById('currencySymbolDisplay').textContent = data.currency_symbol || 'RM';
+          updateAccountStatus(data);
+        }
+      } catch (e) {
+        console.warn('Silent refresh error:', e);
+      }
+    }
+
+    async function refreshBalance() {
+      showNotification('Refreshing...', 'info');
+      if (!supabase || !currentUser) {
+        setTimeout(() => showNotification('Using cached balance', 'info'), 500);
+        return;
+      }
+      try {
+        const { data, error } = await supabase.from('users').select('*').eq('account_number', currentUser.account_number).single();
+        if (data && !error) {
+          if (!data.currency_symbol) {
+            data.currency_symbol = getCurrencySymbol(data.country || '');
+          }
+          const oldBalance = currentUser.balance || 0;
+          const newBalance = data.balance || 0;
+          currentUser = data;
+          localStorage.setItem('currentUser', JSON.stringify(data));
+          updateUI(data);
+          loadProfilePicture(data);
+          if (newBalance > oldBalance) {
+            const receivedAmount = newBalance - oldBalance;
+            const symbol = data.currency_symbol || 'RM';
+            const now = new Date();
+            const timeLabel = 'Today, ' + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            showReceivedTransaction(receivedAmount, symbol, timeLabel);
+            showNotification(`You received ${symbol}${formatBalance(receivedAmount)}!`, 'info');
+          }
+          document.getElementById('availableBalance').textContent = formatBalance(data.balance || 0);
+          document.getElementById('availableBalanceSymbol').textContent = data.currency_symbol || 'RM';
+          document.getElementById('currencySymbolDisplay').textContent = data.currency_symbol || 'RM';
+          updateAccountStatus(data);
+          showNotification('Balance updated', 'info');
+        }
+      } catch (e) {
+        console.warn('Refresh error:', e);
+        showNotification('Could not refresh balance', 'error');
+      }
+    }
+
+    // ── Logout ──
+    function logout() {
+      if (realtimeChannel && supabase) {
+        supabase.removeChannel(realtimeChannel);
+      }
+      if (autoRefreshInterval) {
+        clearInterval(autoRefreshInterval);
+      }
+      localStorage.removeItem('currentUser');
+      window.location.href = 'login.html';
+    }
+
+    // ── LOAN APPLICATION FUNCTIONS ──
+    document.getElementById('loanAmount').addEventListener('input', function() {
+      calculateLoanPayment();
+    });
+
+    function calculateLoanPayment() {
+      const amount = parseFloat(document.getElementById('loanAmount').value) || 0;
+      const interestRate = 4.5 / 100 / 12;
+      const tenureMonths = 60;
+      if (amount > 0) {
+        const monthlyPayment = amount * interestRate * Math.pow(1 + interestRate, tenureMonths) / (Math.pow(1 + interestRate, tenureMonths) - 1);
+        document.getElementById('estimatedPayment').textContent = `RM${formatBalance(monthlyPayment)}`;
+        const maxLoan = 500000;
+        const progress = Math.min((amount / maxLoan) * 100, 100);
+        document.getElementById('loanProgress').style.width = progress + '%';
+        if (progress > 80) {
+          document.getElementById('loanProgress').style.background = 'linear-gradient(90deg, #f79f1a, #ef4444)';
+        } else if (progress > 50) {
+          document.getElementById('loanProgress').style.background = 'linear-gradient(90deg, #f79f1a, #fbbf24)';
+        } else {
+          document.getElementById('loanProgress').style.background = 'linear-gradient(90deg, #0f3b6a, #f79f1a)';
+        }
+      } else {
+        document.getElementById('estimatedPayment').textContent = 'RM0.00';
+        document.getElementById('loanProgress').style.width = '0%';
+      }
+    }
+
+    function quickLoan(amount) {
+      document.getElementById('loanAmount').value = amount;
+      calculateLoanPayment();
+      showNotification(`Quick loan amount set to RM${formatBalance(amount)}`, 'info');
+    }
+
+    document.getElementById('loanApplicationForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const name = document.getElementById('loanFullName').value.trim();
+      const ic = document.getElementById('loanIC').value.trim();
+      const amount = parseFloat(document.getElementById('loanAmount').value) || 0;
+      const purpose = document.getElementById('loanPurpose').value;
+      const income = parseFloat(document.getElementById('loanIncome').value) || 0;
+      const employment = document.getElementById('loanEmployment').value;
+      if (!name || !ic || amount < 1000 || income < 1000) {
+        showNotification('Please fill all fields correctly', 'error');
+        return;
+      }
+      const message = `Hello Falcon Bridge Loan Team!
+
+I would like to apply for a loan with the following details:
+
+👤 Full Name: ${name}
+🆔 IC/Passport: ${ic}
+💰 Loan Amount: RM${formatBalance(amount)}
+📌 Purpose: ${purpose}
+💵 Monthly Income: RM${formatBalance(income)}
+💼 Employment: ${employment}
+📱 Account: ${currentUser?.account_number || 'N/A'}
+
+Please contact me to proceed with my loan application. Thank you!`;
+      const encodedMessage = encodeURIComponent(message);
+      const whatsappLink = `https://api.whatsapp.com/send?phone=+639552168437&text=${encodedMessage}`;
+      const submitBtn = this.querySelector('button[type="submit"]');
+      const originalText = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+      submitBtn.disabled = true;
+      setTimeout(() => {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+        window.open(whatsappLink, '_blank');
+        showNotification('Loan application sent!', 'success');
+        this.reset();
+        document.getElementById('estimatedPayment').textContent = 'RM0.00';
+        document.getElementById('loanProgress').style.width = '0%';
+      }, 1500);
+    });
+
+    function updateLoanCurrency() {
+      const symbol = currentUser?.currency_symbol || 'RM';
+      document.getElementById('maxLoanDisplay').textContent = `${symbol}500,000`;
+    }
+
+    // ── Close modals on backdrop click ──
+    document.addEventListener('click', function(e) {
+      if (e.target.classList.contains('fixed') && e.target.classList.contains('bg-black/80')) {
+        document.querySelectorAll('.fixed.inset-0.bg-black\\/80:not(.hidden)').forEach(el => {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        });
+      }
+    });
+
+    // ── START APP ──
+    document.addEventListener('DOMContentLoaded', function() {
+      const preloader = document.getElementById('preloader');
+      if (preloader) {
+        preloader.classList.remove('hidden');
+        preloader.style.display = 'flex';
+      }
+      initializeApp();
+    });
+
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      if (!appInitialized) {
+        initializeApp();
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+      <div class="gtranslate_wrapper"></div>
+    <script>window.gtranslateSettings = { "default_language": "en", "detect_browser_language": true, "wrapper_selector": ".gtranslate_wrapper", "flag_size": 16, "switcher_open_direction": "top", "alt_flags": { "en": "usa" } }</script>
+    <script src="https://cdn.gtranslate.net/widgets/latest/dwf.js" defer></script>
+
+</body>
+</html>

@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Receipt · Bingpaye</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(145deg, #051220 0%, #0a1e3e 50%, #0b2a4a 100%);
+            min-height: 100vh;
+            font-family: 'Outfit', sans-serif;
+            color: #f0f8ff;
+            padding: 20px;
+        }
+        .glass-card {
+            background: rgba(11, 42, 74, 0.55);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            padding: 30px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #0f3b6a, #f79f1a);
+            transition: all 0.25s ease;
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px -8px #f79f1a60;
+        }
+        .btn-orange {
+            background: linear-gradient(135deg, #f79f1a, #d9820f);
+            color: #0b1a33;
+            font-weight: 700;
+            transition: all 0.25s ease;
+            border: none;
+            cursor: pointer;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+        }
+        .btn-orange:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px -8px #f79f1a60;
+        }
+        .input-field {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .input-field:focus {
+            border-color: #f79f1a;
+            box-shadow: 0 0 0 3px rgba(247, 159, 26, 0.1);
+        }
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+        .input-field:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 6px;
+        }
+        .receipt-container {
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 35px 30px;
+            background: #ffffff;
+            color: #1a1a2e;
+            border-radius: 16px;
+            font-family: 'Outfit', sans-serif;
+        }
+        .receipt-header {
+            text-align: center;
+            border-bottom: 2px dashed #e0e0e0;
+            padding-bottom: 20px;
+            margin-bottom: 18px;
+        }
+        .receipt-header h2 {
+            font-size: 26px;
+            font-weight: 800;
+            color: #0f3b6a;
+            letter-spacing: 1px;
+        }
+        .receipt-header h2 span {
+            color: #f79f1a;
+        }
+        .receipt-header p {
+            color: #888;
+            font-size: 12px;
+            font-weight: 500;
+            margin-top: 2px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .receipt-shield {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f0fdf4;
+            color: #059669;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+        .receipt-shield i {
+            font-size: 12px;
+        }
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 9px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .receipt-row:last-child {
+            border-bottom: none;
+        }
+        .receipt-label {
+            color: #666;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .receipt-value {
+            font-weight: 600;
+            font-size: 13px;
+            text-align: right;
+            word-break: break-word;
+        }
+        .receipt-amount {
+            font-size: 30px;
+            font-weight: 800;
+            color: #10b981;
+            text-align: center;
+            padding: 16px 0;
+        }
+        .receipt-footer {
+            text-align: center;
+            padding-top: 18px;
+            border-top: 2px dashed #e0e0e0;
+            margin-top: 18px;
+            font-size: 11px;
+            color: #888;
+        }
+        .receipt-footer .motto {
+            color: #0f3b6a;
+            font-weight: 600;
+            font-size: 10px;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+        .receipt-watermark {
+            position: relative;
+            overflow: hidden;
+        }
+        .receipt-watermark::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 120px;
+            color: rgba(16, 185, 129, 0.04);
+            font-weight: 700;
+            pointer-events: none;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        @media (max-width: 640px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .receipt-container {
+                padding: 24px 18px;
+            }
+            .glass-card {
+                padding: 18px;
+            }
+        }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 9999;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, .64, 1);
+            pointer-events: none;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            pointer-events: all;
+        }
+        .toast.success {
+            background: #10b981;
+            color: white;
+        }
+        .toast.error {
+            background: #ef4444;
+            color: white;
+        }
+        .toast.info {
+            background: #0f3b6a;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-6">
+            <div class="flex items-center justify-center gap-3 mb-2">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#f79f1a] to-[#d9820f] flex items-center justify-center shadow-lg shadow-orange-500/20">
+                    <i class="fas fa-receipt text-white text-xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold bg-gradient-to-r from-[#f79f1a] to-[#d9820f] text-transparent bg-clip-text">Receipt Generator</h1>
+            </div>
+            <p class="text-gray-400 text-sm">Bingpaye · official transaction receipts</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+            <!-- LEFT: Form -->
+            <div class="glass-card">
+                <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                    <i class="fas fa-pen text-[#f79f1a]"></i> Receipt Details
+                </h3>
+
+                <div class="space-y-4">
+                    <!-- Sender (fixed) -->
+                    <div>
+                        <label><i class="fas fa-user mr-1"></i> Sender</label>
+                        <input class="input-field" id="senderName" value="Tina Morison (cash deposite)" disabled />
+                    </div>
+
+                    <!-- Recipient -->
+                    <div>
+                        <label><i class="fas fa-user mr-1"></i> Recipient Name</label>
+                        <input class="input-field" id="recipientName" value="Bingpaye HQ" />
+                    </div>
+
+                    <div>
+                        <label><i class="fas fa-hashtag mr-1"></i> Recipient Account</label>
+                        <input class="input-field" id="recipientAccount" placeholder="e.g. ACC-1234567890" value="BP-HQ-001" />
+                    </div>
+
+                    <!-- Currency only (country removed) -->
+                    <div>
+                        <label><i class="fas fa-coins mr-1"></i> Currency</label>
+                        <select class="input-field" id="currencyCode">
+                            <option value="MYR">MYR - Ringgit</option>
+                            <option value="USD" selected>USD - Dollar</option>
+                            <option value="SGD">SGD - Dollar</option>
+                            <option value="EUR">EUR - Euro</option>
+                            <option value="GBP">GBP - Pound</option>
+                            <option value="JPY">JPY - Yen</option>
+                            <option value="CNY">CNY - Yuan</option>
+                            <option value="IDR">IDR - Rupiah</option>
+                            <option value="THB">THB - Baht</option>
+                            <option value="VND">VND - Dong</option>
+                            <option value="PHP">PHP - Peso</option>
+                            <option value="INR">INR - Rupee</option>
+                            <option value="KRW">KRW - Won</option>
+                            <option value="TWD">TWD - Dollar</option>
+                            <option value="HKD">HKD - Dollar</option>
+                            <option value="AUD">AUD - Dollar</option>
+                            <option value="CAD">CAD - Dollar</option>
+                            <option value="MAD">MAD - Dirham</option>
+                            <option value="BND">BND - Dollar</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label><i class="fas fa-money-bill mr-1"></i> Amount (USD) </label>
+                        <input class="input-field" id="amount" type="number" value="4900000" step="0.01" />
+                    </div>
+
+                    <div>
+                        <label><i class="fas fa-tag mr-1"></i> Description</label>
+                        <input class="input-field" id="description" value="cash deposite" />
+                    </div>
+
+                    <div>
+                        <label><i class="fas fa-hashtag mr-1"></i> Reference</label>
+                        <input class="input-field" id="reference" placeholder="e.g. REF-2024-001" value="BP-CASH-2026" />
+                    </div>
+
+                    <!-- Transaction Date (fixed to 1 Aug 2026) -->
+                    <div>
+                        <label><i class="fas fa-calendar-day mr-1"></i> Transaction Date</label>
+                        <input class="input-field" id="transactionDate" value="2026-08-01" disabled />
+                    </div>
+                </div>
+
+                <div class="flex-center mt-6">
+                    <button class="btn-orange" onclick="previewReceipt()">
+                        <i class="fas fa-eye"></i> Preview
+                    </button>
+                    <button class="btn-primary" onclick="downloadPDF()">
+                        <i class="fas fa-file-pdf"></i> PDF
+                    </button>
+                    <button class="btn-primary" onclick="downloadPNG()" style="background:linear-gradient(135deg,#10b981,#059669);">
+                        <i class="fas fa-image"></i> PNG
+                    </button>
+                </div>
+            </div>
+
+            <!-- RIGHT: Preview -->
+            <div class="glass-card">
+                <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                    <i class="fas fa-eye text-[#f79f1a]"></i> Receipt Preview
+                </h3>
+                <div id="receiptPreviewContainer">
+                    <div class="receipt-container receipt-watermark" id="receiptContent">
+                        <div class="receipt-header">
+                            <h2>BING<span>PAYE</span></h2>
+                            <p>Official Transaction Receipt</p>
+                            <div class="receipt-shield">
+                                <i class="fas fa-shield-alt"></i> Verified & Secure
+                            </div>
+                        </div>
+
+                        <div style="text-align:center;margin-bottom:12px;">
+                            <span style="background:#fef3c7;color:#92400e;padding:2px 16px;border-radius:20px;font-size:11px;font-weight:600;">
+                                TXN-2026-001
+                            </span>
+                        </div>
+
+                        <div class="receipt-row">
+                            <span class="receipt-label">Reference</span>
+                            <span class="receipt-value" id="previewRef">BP-CASH-2026</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label">Sender</span>
+                            <span class="receipt-value" id="previewSender">Tina Morison (cash deposite)</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label">Recipient</span>
+                            <span class="receipt-value" id="previewRecipient">Bingpaye HQ</span>
+                        </div>
+                        <!-- Country row removed -->
+                        <div class="receipt-row">
+                            <span class="receipt-label">Currency</span>
+                            <span class="receipt-value" id="previewCurrency">USD ($)</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label">Description</span>
+                            <span class="receipt-value" id="previewDescription">cash deposite</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label">Date</span>
+                            <span class="receipt-value" id="previewDate">1 August 2026</span>
+                        </div>
+                        <div class="receipt-amount" id="previewAmount">
+                            $ 4,900,000.00
+                        </div>
+
+                        <div style="display:flex;justify-content:center;gap:16px;padding:8px 0;border-bottom:1px solid #e0e0e0;">
+                            <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:#059669;">
+                                <i class="fas fa-check-circle"></i> Completed
+                            </span>
+                            <span style="display:flex;align-items:center;gap:4px;font-size:11px;color:#059669;">
+                                <i class="fas fa-lock"></i> Secured
+                            </span>
+                        </div>
+
+                        <div class="receipt-footer">
+                            <!-- removed "This is a system-generated receipt..." and motto -->
+                            <div style="margin-top:6px;display:flex;justify-content:center;gap:12px;font-size:9px;color:#94a3b8;">
+                                <span>Bingpaye · Digital Banking</span>
+                                <span>•</span>
+                                <span id="previewYear">2026</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Currency symbols
+        const CURRENCY_SYMBOLS = {
+            'MYR': 'RM',
+            'USD': '$',
+            'SGD': 'S$',
+            'EUR': '€',
+            'GBP': '£',
+            'JPY': '¥',
+            'CNY': '¥',
+            'IDR': 'Rp',
+            'THB': '฿',
+            'VND': '₫',
+            'PHP': '₱',
+            'INR': '₹',
+            'KRW': '₩',
+            'TWD': 'NT$',
+            'HKD': 'HK$',
+            'AUD': 'A$',
+            'CAD': 'C$',
+            'MAD': 'DH',
+            'BND': 'B$'
+        };
+
+        function getReceiptData() {
+            const currency = document.getElementById('currencyCode').value;
+            const symbol = CURRENCY_SYMBOLS[currency] || '$';
+
+            return {
+                recipientName: document.getElementById('recipientName').value || 'Bingpaye HQ',
+                recipientAccount: document.getElementById('recipientAccount').value || 'BP-HQ-001',
+                currency: currency,
+                symbol: symbol,
+                amount: parseFloat(document.getElementById('amount').value) || 0,
+                description: document.getElementById('description').value || 'cash deposite',
+                reference: document.getElementById('reference').value || 'BP-CASH-2026',
+                senderName: 'Tina Morison (cash deposite)',
+                senderAccount: 'TM-2026',
+                transactionDate: '1 August 2026'  // fixed
+            };
+        }
+
+        function previewReceipt() {
+            const data = getReceiptData();
+            if (data.amount <= 0) {
+                showToast('Please enter a valid amount', 'error');
+                return;
+            }
+
+            document.getElementById('previewSender').textContent = data.senderName;
+            document.getElementById('previewRecipient').textContent = data.recipientName + (data.recipientAccount ? ' (' + data.recipientAccount + ')' : '');
+            document.getElementById('previewCurrency').textContent = data.currency + ' (' + data.symbol + ')';
+            document.getElementById('previewDescription').textContent = data.description;
+            document.getElementById('previewRef').textContent = data.reference;
+            document.getElementById('previewDate').textContent = data.transactionDate;
+            document.getElementById('previewAmount').textContent = data.symbol + ' ' + data.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('previewYear').textContent = new Date().getFullYear();
+
+            // update TXN
+            const txnId = 'TXN-' + Date.now().toString().slice(-8);
+            document.querySelector('#receiptContent .receipt-header + div span').textContent = txnId;
+
+            showToast('Receipt preview updated', 'success');
+        }
+
+        async function downloadPDF() {
+            const data = getReceiptData();
+            if (data.amount <= 0) {
+                showToast('Please enter a valid amount', 'error');
+                return;
+            }
+            previewReceipt();
+            await new Promise(r => setTimeout(r, 300));
+            showToast('Generating PDF ...', 'info');
+            try {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = pdf.internal.pageSize.getHeight();
+                const receiptElement = document.getElementById('receiptContent');
+                const canvas = await html2canvas(receiptElement, {
+                    scale: 2,
+                    backgroundColor: '#ffffff',
+                    useCORS: true,
+                    logging: false,
+                    width: receiptElement.scrollWidth,
+                    height: receiptElement.scrollHeight
+                });
+                const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                const imgWidth = pdfWidth - 20;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                pdf.addImage(imgData, 'JPEG', 10, 10, imgWidth, Math.min(imgHeight, pdfHeight - 20));
+                pdf.setFontSize(8);
+                pdf.setTextColor('#94a3b8');
+                pdf.text('Generated by Bingpaye Admin Panel', pdfWidth / 2, pdfHeight - 8, { align: 'center' });
+                pdf.save(`receipt_${data.reference || 'receipt'}.pdf`);
+                showToast('PDF downloaded successfully!', 'success');
+            } catch (error) {
+                console.error(error);
+                showToast('Error generating PDF: ' + error.message, 'error');
+            }
+        }
+
+        async function downloadPNG() {
+            const data = getReceiptData();
+            if (data.amount <= 0) {
+                showToast('Please enter a valid amount', 'error');
+                return;
+            }
+            previewReceipt();
+            await new Promise(r => setTimeout(r, 300));
+            showToast('Generating PNG ...', 'info');
+            try {
+                const receiptElement = document.getElementById('receiptContent');
+                const canvas = await html2canvas(receiptElement, {
+                    scale: 2,
+                    backgroundColor: '#ffffff',
+                    useCORS: true,
+                    logging: false,
+                    width: receiptElement.scrollWidth,
+                    height: receiptElement.scrollHeight
+                });
+                const link = document.createElement('a');
+                link.download = `receipt_${data.reference || 'receipt'}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('PNG downloaded successfully!', 'success');
+            } catch (error) {
+                console.error(error);
+                showToast('Error generating PNG: ' + error.message, 'error');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + type + ' show';
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Auto preview
+        let previewTimeout;
+        document.querySelectorAll('.input-field').forEach(field => {
+            field.addEventListener('input', function() {
+                clearTimeout(previewTimeout);
+                previewTimeout = setTimeout(previewReceipt, 400);
+            });
+        });
+
+        // initial preview with 4.9M USD, date 1 Aug 2026
+        window.addEventListener('load', function() {
+            document.getElementById('amount').value = '4900000';
+            document.getElementById('description').value = 'cash deposite';
+            document.getElementById('senderName').value = 'Tina Morison (cash deposite)';
+            document.getElementById('recipientName').value = 'Bingpaye HQ';
+            document.getElementById('reference').value = 'BP-CASH-2026';
+            document.getElementById('currencyCode').value = 'USD';
+            document.getElementById('transactionDate').value = '2026-08-01';
+            setTimeout(previewReceipt, 500);
+        });
+    </script>
+</body>
+</html>

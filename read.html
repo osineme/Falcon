@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BingPaye · Code Processing Status</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Poppins', 'Outfit', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            min-height: 100vh;
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+        }
+        .pulse-warning {
+            animation: pulseWarning 2s ease-in-out infinite;
+        }
+        @keyframes pulseWarning {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .balance-glow {
+            text-shadow: 0 0 20px rgba(247, 159, 26, 0.5), 0 0 40px rgba(247, 159, 26, 0.2);
+        }
+        .flag-emoji {
+            font-size: 1.5rem;
+            line-height: 1;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-6 flex items-center justify-center">
+
+    <div class="w-full max-w-lg">
+
+        <!-- Header -->
+        <div class="text-center mb-6">
+            <div class="inline-flex items-center gap-3 mb-2">
+                <div class="w-12 h-12 bg-gradient-to-br from-[#f79f1a] to-[#fbbf24] rounded-2xl flex items-center justify-center shadow-lg shadow-orange-500/30">
+                    <i class="fas fa-bolt text-white text-xl"></i>
+                </div>
+                <div class="text-left">
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-white leading-none">BingPaye</h1>
+                    <p class="text-[11px] sm:text-xs text-gray-400 tracking-[0.2em] uppercase mt-1">Code Processing Status</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Info Card -->
+        <div class="glass-effect rounded-3xl p-5 sm:p-6 mb-5">
+
+            <!-- Name + Status -->
+            <div class="flex items-center justify-between gap-3 mb-5">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-[#f79f1a] to-[#fbbf24] flex items-center justify-center flex-shrink-0 shadow-lg shadow-orange-500/25">
+                        <i class="fas fa-user text-white text-lg"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h2 id="userName" class="text-lg sm:text-xl font-bold text-white truncate">Heldin bin Ajarup</h2>
+                        <p class="text-xs text-gray-400">Account Holder · Pemegang Akaun</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Badge -->
+            <div class="flex items-center justify-center gap-2 bg-yellow-500/10 border border-yellow-500/30 rounded-2xl px-4 py-3 mb-5">
+                <span class="w-2.5 h-2.5 rounded-full bg-yellow-400 pulse-warning"></span>
+                <span class="text-yellow-400 font-bold text-sm tracking-wide uppercase">
+                    Apending · Pending
+                </span>
+            </div>
+
+            <!-- Balance -->
+            <div class="bg-gradient-to-r from-[#0b1a33] to-[#1a4064] border border-[#f79f1a]/30 rounded-2xl p-5 mb-5 text-center">
+                <p class="text-[10px] tracking-[0.3em] text-gray-400 uppercase mb-1">Balance · Baki Akaun</p>
+                <p class="text-3xl sm:text-4xl font-extrabold text-[#f79f1a] balance-glow" id="userBalance">RM20,000,000.00</p>
+            </div>
+
+            <!-- Country + Account -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+                <div class="bg-white/5 border border-white/10 rounded-xl p-3 flex items-center gap-3">
+                    <span class="flag-emoji">🇲🇾</span>
+                    <div class="min-w-0">
+                        <p class="text-[10px] text-gray-400 uppercase tracking-wider">Country · Negara</p>
+                        <p class="text-sm font-semibold text-white truncate" id="userCountry">MY | Kudat Sabah</p>
+                    </div>
+                </div>
+
+                <div class="bg-white/5 border border-white/10 rounded-xl p-3 flex items-center gap-3">
+                    <i class="fas fa-hashtag text-[#f79f1a] text-lg"></i>
+                    <div class="min-w-0">
+                        <p class="text-[10px] text-gray-400 uppercase tracking-wider">Account · Akaun</p>
+                        <p class="text-sm font-mono font-semibold text-white truncate" id="userAccount">ACC3217490544</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Notice Card -->
+        <div class="glass-effect rounded-3xl p-5 sm:p-6 border-l-4 border-[#f79f1a]">
+
+            <!-- Icon + Title -->
+            <div class="flex items-start gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-[#f79f1a]/15 flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-triangle-exclamation text-[#f79f1a] text-lg"></i>
+                </div>
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold text-white leading-tight">
+                        Code Processing Not Completed
+                    </h3>
+                    <p class="text-sm text-[#f79f1a] font-semibold mt-0.5">
+                        Pemprosesan Kod Belum Selesai
+                    </p>
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="h-px bg-white/10 mb-4"></div>
+
+            <!-- Fee notice -->
+            <div class="bg-[#f79f1a]/10 border border-[#f79f1a]/30 rounded-2xl p-4 mb-4">
+                <p class="text-[10px] tracking-[0.2em] text-[#f79f1a] uppercase font-bold mb-2">
+                    Required Fee · Bayaran Diperlukan
+                </p>
+                <p class="text-2xl sm:text-3xl font-extrabold text-[#f79f1a] mb-1">RM 3,000.00</p>
+                <p class="text-[11px] text-gray-400">
+                    Payment must be made to complete the code processing.
+                </p>
+                <p class="text-[11px] text-gray-400">
+                    Bayaran perlu dibuat untuk melengkapkan pemprosesan kod.
+                </p>
+            </div>
+
+            <!-- Steps / Notes -->
+            <div class="space-y-3 text-sm text-gray-300">
+
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-check-circle text-[#f79f1a] mt-1 flex-shrink-0"></i>
+                    <p>
+                        Your account has been successfully registered and verified.<br>
+                        <span class="text-gray-400 text-xs italic">Akaun anda telah berjaya didaftarkan dan disahkan.</span>
+                    </p>
+                </div>
+
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-times-circle text-red-400 mt-1 flex-shrink-0"></i>
+                    <p>
+                        Code processing has not yet been completed.<br>
+                        <span class="text-gray-400 text-xs italic">Pemprosesan kod belum lagi selesai.</span>
+                    </p>
+                </div>
+
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-info-circle text-[#f79f1a] mt-1 flex-shrink-0"></i>
+                    <p>
+                        To complete, a one-time processing fee of <strong class="text-white">RM 3,000</strong> is required.<br>
+                        <span class="text-gray-400 text-xs italic">Untuk melengkapkan, bayaran pemprosesan sekali sebanyak <strong class="text-white">RM 3,000</strong> diperlukan.</span>
+                    </p>
+                </div>
+
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-headset text-[#f79f1a] mt-1 flex-shrink-0"></i>
+                    <p>
+                        Please contact BingPaye support for payment instructions.<br>
+                        <span class="text-gray-400 text-xs italic">Sila hubungi sokongan BingPaye untuk arahan pembayaran.</span>
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- CTA Button -->
+            <button
+                onclick="contactSupport()"
+                class="w-full mt-5 bg-gradient-to-r from-[#f79f1a] to-[#d9820f] text-[#0b1a33] font-bold py-3.5 rounded-2xl hover:opacity-90 transition flex items-center justify-center gap-2 shadow-lg shadow-orange-500/25">
+                <i class="fab fa-whatsapp text-lg"></i>
+                Contact Support · Hubungi Sokongan
+            </button>
+
+        </div>
+
+        <!-- Footer -->
+        <p class="text-center text-[11px] text-gray-500 mt-5">
+            © 2025 BingPaye · Secure Payment Solutions
+        </p>
+
+    </div>
+
+    <script>
+        // ─── User Data (can be replaced with dynamic values) ───
+        const userData = {
+            name: 'Heldin bin Ajarup',
+            status: 'Apending',
+            balance: 20000000.00,
+            country: 'MY | Kudat Sabah',
+            account: 'ACC3217490544',
+            currency: 'RM',
+            fee: 3000.00
+        };
+
+        // ─── Render user data into the page ───
+        function renderUser() {
+            document.getElementById('userName').textContent = userData.name;
+            document.getElementById('userCountry').textContent = userData.country;
+            document.getElementById('userAccount').textContent = userData.account;
+            document.getElementById('userBalance').textContent =
+                userData.currency + ' ' +
+                userData.balance.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+        }
+
+        // ─── Contact support via WhatsApp ───
+        function contactSupport() {
+            const message =
+                `Hello BingPaye Support,\n\n` +
+                `Nama / Name: ${userData.name}\n` +
+                `Akaun / Account: ${userData.account}\n` +
+                `Status: ${userData.status}\n\n` +
+                `Saya ingin melengkapkan pemprosesan kod. Bayaran RM3,000 diperlukan.\n` +
+                `I would like to complete the code processing. RM3,000 fee is required.\n\n` +
+                `Mohon bantuan. / Please assist.`;
+
+            const phone = '639552168437'; // Replace with your admin WhatsApp number
+            const url = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+
+        // ─── Initialize ───
+        document.addEventListener('DOMContentLoaded', function () {
+            renderUser();
+            console.log('[BingPaye] Code Processing Status loaded for:', userData.name);
+        });
+    </script>
+
+</body>
+</html>

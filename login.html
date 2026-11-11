@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Falcon Bridge</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0b1a33">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Falcon Bridge">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #060d1f;
+            --bg-card: rgba(10, 20, 45, 0.85);
+            --border: rgba(247, 159, 26, 0.25);
+            --orange: #f79f1a;
+            --orange-glow: #f79f1a;
+            --blue-accent: #60a5fa;
+            --green: #10b981;
+            --text-primary: #e8f0ff;
+            --text-muted: #7899c8;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Outfit', sans-serif; background: var(--bg-deep); color: var(--text-primary); min-height: 100vh; overflow-x: hidden; }
+
+        .bg-scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+        .bg-scene::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(ellipse 80% 60% at 20% 10%, rgba(247, 159, 26, 0.15) 0%, transparent 60%),
+                        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(59, 130, 246, 0.15) 0%, transparent 55%),
+                        radial-gradient(ellipse 40% 40% at 50% 50%, rgba(5,20,60,0.8) 0%, transparent 100%);
+        }
+        .grid-overlay {
+            position: absolute; inset: 0;
+            background-image: linear-gradient(rgba(247, 159, 26, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(59, 130, 246, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+        .orb { position: absolute; border-radius: 50%; filter: blur(70px); animation: orbFloat 8s ease-in-out infinite; }
+        .orb-1 { width: 400px; height: 400px; background: rgba(247, 159, 26, 0.12); top: -100px; right: -100px; }
+        .orb-2 { width: 300px; height: 300px; background: rgba(59, 130, 246, 0.08); bottom: -50px; left: -50px; animation-delay: 3s; }
+        @keyframes orbFloat { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(20px,-30px) scale(1.05)} 66%{transform:translate(-15px,20px) scale(0.95)} }
+
+        .page-loading { position: fixed; inset: 0; z-index: 9999; background: var(--bg-deep); display: flex; align-items: center; justify-content: center; transition: opacity 0.6s ease; }
+        .page-loading.hide { opacity: 0; pointer-events: none; }
+        .loader-core { width: 60px; height: 60px; border: 2px solid rgba(247,159,26,0.2); border-top: 2px solid var(--orange); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .page-wrap { position: relative; z-index: 1; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+
+        .form-card {
+            width: 100%; max-width: 460px; background: var(--bg-card); backdrop-filter: blur(20px);
+            border: 1px solid var(--border); border-radius: 20px; padding: 36px 32px;
+            box-shadow: 0 0 60px rgba(247, 159, 26, 0.08), 0 20px 60px rgba(0,0,0,0.5);
+            animation: cardIn 0.6s cubic-bezier(0.16,1,0.3,1) both;
+        }
+        @keyframes cardIn { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+        .avatar-wrap { position: relative; width: 88px; margin: 0 auto 20px; }
+        .avatar {
+            width: 88px; height: 88px; border-radius: 50%;
+            background: linear-gradient(135deg, rgba(247, 159, 26, 0.4), rgba(59, 130, 246, 0.4));
+            border: 2px solid rgba(247, 159, 26, 0.35); display: flex; align-items: center; justify-content: center;
+            overflow: hidden; font-size: 36px; box-shadow: 0 0 30px rgba(247, 159, 26, 0.2);
+        }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .avatar-dot { position: absolute; bottom: 3px; right: 3px; width: 18px; height: 18px; background: var(--green); border: 3px solid var(--bg-deep); border-radius: 50%; animation: pulseDot 2s infinite; }
+        @keyframes pulseDot { 0%{box-shadow:0 0 0 0 rgba(16,185,129,0.5)} 70%{box-shadow:0 0 0 8px rgba(16,185,129,0)} 100%{box-shadow:0 0 0 0 rgba(16,185,129,0)} }
+
+        .form-header { text-align: center; margin-bottom: 20px; }
+        .form-header h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; background: linear-gradient(135deg, var(--orange), #e8f0ff, var(--blue-accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .form-header p { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+
+        .welcome-box { background: rgba(10,25,60,0.5); border: 1px solid rgba(247,159,26,0.12); border-radius: 12px; padding: 14px 18px; text-align: center; margin-bottom: 20px; min-height: 62px; display: flex; flex-direction: column; justify-content: center; }
+        .welcome-name { font-size: 17px; font-weight: 600; background: linear-gradient(135deg, var(--orange), #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 2px; }
+        .welcome-email { font-size: 13px; color: var(--text-muted); }
+
+        .mode-toggle { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 24px; }
+        .mode-label { font-size: 13px; font-weight: 500; color: var(--text-muted); padding: 5px 14px; border-radius: 20px; background: rgba(30,45,80,0.4); transition: all 0.3s; }
+        .mode-label.active { color: var(--orange); background: rgba(247,159,26,0.12); box-shadow: 0 0 12px rgba(247,159,26,0.2); }
+        .tog-wrap { position: relative; display: inline-block; width: 62px; height: 30px; }
+        .tog-wrap input { opacity: 0; width: 0; height: 0; }
+        .tog-slider { position: absolute; inset: 0; cursor: pointer; background: rgba(30,50,100,0.6); border: 1px solid rgba(247,159,26,0.25); border-radius: 30px; transition: 0.3s; }
+        .tog-slider::before { content:''; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: 0.3s; box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        input:checked + .tog-slider { background: rgba(247,159,26,0.3); border-color: rgba(247,159,26,0.5); }
+        input:checked + .tog-slider::before { transform: translateX(32px); }
+
+        .pin-dots { display: flex; justify-content: center; gap: 18px; margin: 6px 0 24px; }
+        .pin-dot { width: 18px; height: 18px; border-radius: 50%; background: rgba(30,50,100,0.6); border: 2px solid rgba(247,159,26,0.25); transition: all 0.25s cubic-bezier(0.4,0,0.2,1); }
+        .pin-dot.filled { background: linear-gradient(135deg, var(--orange), #d9820f); border-color: #fbbf24; transform: scale(1.25); box-shadow: 0 0 12px rgba(247,159,26,0.5); }
+        .pin-dot.error { background: rgba(239,68,68,0.7); border-color: #fca5a5; animation: shake 0.4s ease; }
+        @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+
+        .keypad { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 20px; }
+        .key { background: rgba(12,25,60,0.7); border: 1px solid rgba(247,159,26,0.15); border-radius: 12px; color: var(--text-primary); font-family: 'Space Mono', monospace; font-size: 22px; font-weight: 700; height: 72px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease; user-select: none; }
+        .key:hover { background: rgba(247,159,26,0.15); border-color: rgba(247,159,26,0.4); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(247,159,26,0.2); }
+        .key:active { transform: scale(0.95) translateY(0); }
+        .key.back { font-size: 16px; color: var(--text-muted); }
+        .key.back:hover { color: var(--text-primary); }
+        .key.clear { grid-column: span 3; height: 44px; font-size: 13px; font-family: 'Outfit', sans-serif; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.2); color: #f87171; }
+        .key.clear:hover { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.4); }
+
+        .field-group { margin-bottom: 16px; }
+        .field-input-wrap { position: relative; }
+        .field-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; pointer-events: none; }
+        .field-input { width: 100%; padding: 13px 46px 13px 42px; background: rgba(8,15,40,0.7); border: 1px solid rgba(247,159,26,0.2); border-radius: 10px; color: var(--text-primary); font-family: 'Outfit', sans-serif; font-size: 15px; transition: all 0.2s; outline: none; }
+        .field-input:focus { border-color: rgba(247,159,26,0.6); box-shadow: 0 0 0 3px rgba(247,159,26,0.1); background: rgba(10,20,55,0.8); }
+        .field-input::placeholder { color: rgba(120,153,200,0.45); }
+        .eye-btn { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 14px; padding: 4px 6px; display: flex; align-items: center; transition: color 0.2s; }
+        .eye-btn:hover { color: var(--orange); }
+
+        .meta-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+        .remember-label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); cursor: pointer; }
+        .remember-label input[type=checkbox] { accent-color: var(--orange); width: 15px; height: 15px; }
+        .forgot-btn { font-size: 13px; color: var(--orange); background: none; border: none; cursor: pointer; transition: color 0.2s; }
+        .forgot-btn:hover { color: #fbbf24; }
+
+        .btn-primary { width: 100%; padding: 14px; background: linear-gradient(135deg, #f79f1a, #d9820f); border: 1px solid rgba(247,159,26,0.4); border-radius: 10px; color: #0b1a33; font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 0 20px rgba(247,159,26,0.3); }
+        .btn-primary:hover { background: linear-gradient(135deg, #fbbf24, #f79f1a); box-shadow: 0 0 30px rgba(247,159,26,0.5); transform: translateY(-1px); }
+
+        .divider { border: none; border-top: 1px solid rgba(247,159,26,0.1); margin: 22px 0; }
+        .security-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+        .security-badge { text-align: center; padding: 10px 6px; background: rgba(10,20,50,0.5); border: 1px solid rgba(247,159,26,0.1); border-radius: 10px; }
+        .security-badge .si { font-size: 16px; margin-bottom: 5px; }
+        .security-badge p { font-size: 10px; color: var(--text-muted); }
+
+        /* ======== MODALS ======== */
+        .modal-overlay { position: fixed; inset: 0; z-index: 500; background: rgba(2,6,20,0.88); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .modal-overlay.open { opacity: 1; pointer-events: all; }
+        .modal-card { background: rgba(8,16,42,0.99); border: 1px solid rgba(247,159,26,0.25); border-radius: 18px; padding: 32px 28px; width: 100%; max-width: 400px; box-shadow: 0 0 60px rgba(247,159,26,0.15), 0 20px 50px rgba(0,0,0,0.6); transform: translateY(20px) scale(0.97); transition: transform 0.3s cubic-bezier(0.16,1,0.3,1); }
+        .modal-overlay.open .modal-card { transform: translateY(0) scale(1); }
+
+        .modal-icon { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; margin: 0 auto 16px; }
+        .modal-title { font-size: 20px; font-weight: 700; text-align: center; margin-bottom: 6px; background: linear-gradient(135deg, var(--orange), #e8f0ff, var(--blue-accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .modal-sub { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 22px; line-height: 1.6; }
+
+        .modal-steps { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 22px; }
+        .sdot { width: 8px; height: 8px; border-radius: 50%; background: rgba(247,159,26,0.15); transition: all 0.3s; }
+        .sdot.active { background: var(--orange); width: 22px; border-radius: 4px; }
+        .sdot.done { background: var(--green); }
+
+        .temp-box { background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.25); border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 18px; }
+        .temp-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); margin-bottom: 12px; }
+        .temp-value { font-family: 'Space Mono', monospace; font-size: 28px; font-weight: 700; letter-spacing: 8px; color: #34d399; text-shadow: 0 0 20px rgba(52,211,153,0.4); }
+        .copy-btn { margin: 12px auto 0; background: none; border: none; color: var(--text-muted); font-size: 12px; font-family: 'Outfit', sans-serif; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: color 0.2s; }
+        .copy-btn:hover { color: #34d399; }
+
+        .modal-input { width: 100%; padding: 12px 16px; background: rgba(8,15,40,0.7); border: 1px solid rgba(247,159,26,0.2); border-radius: 10px; color: var(--text-primary); font-family: 'Outfit', sans-serif; font-size: 15px; outline: none; transition: all 0.2s; margin-bottom: 14px; }
+        .modal-input:focus { border-color: rgba(247,159,26,0.6); box-shadow: 0 0 0 3px rgba(247,159,26,0.1); background: rgba(10,20,55,0.8); }
+        .modal-input::placeholder { color: rgba(120,153,200,0.4); }
+        .modal-input-wrap { position: relative; margin-bottom: 14px; }
+        .modal-input-wrap .modal-input { padding-right: 44px; margin-bottom: 0; }
+        .modal-input-wrap .eye-btn { right: 12px; }
+
+        .strength-wrap { margin-bottom: 16px; }
+        .strength-bar { height: 4px; border-radius: 2px; background: rgba(247,159,26,0.08); overflow: hidden; }
+        .strength-fill { height: 100%; width: 0%; border-radius: 2px; transition: all 0.3s ease; }
+        .strength-text { font-size: 11px; color: var(--text-muted); margin-top: 5px; }
+
+        .modal-btn { width: 100%; padding: 13px; background: linear-gradient(135deg, #f79f1a, #d9820f); border: 1px solid rgba(247,159,26,0.4); border-radius: 10px; color: #0b1a33; font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; box-shadow: 0 0 16px rgba(247,159,26,0.25); }
+        .modal-btn:hover { background: linear-gradient(135deg, #fbbf24, #f79f1a); transform: translateY(-1px); }
+        .modal-btn-ghost { width: 100%; padding: 11px; background: transparent; border: 1px solid rgba(247,159,26,0.15); border-radius: 10px; color: var(--text-muted); font-family: 'Outfit', sans-serif; font-size: 14px; cursor: pointer; transition: all 0.2s; margin-top: 10px; }
+        .modal-btn-ghost:hover { border-color: rgba(247,159,26,0.35); color: var(--text-primary); }
+
+        .notif { position: fixed; top: 20px; right: 20px; padding: 12px 18px; border-radius: 10px; font-size: 14px; font-weight: 500; color: white; z-index: 9999; display: none; max-width: 300px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); animation: notifIn 0.3s ease; }
+        @keyframes notifIn { from{transform:translateX(20px);opacity:0} }
+
+        @media (max-width: 480px) {
+            .form-card { padding: 24px 18px; }
+            .key { height: 64px; font-size: 20px; }
+            .modal-card { padding: 24px 18px; }
+            .temp-value { font-size: 22px; letter-spacing: 5px; }
+        }
+
+        /* Loading Animation Styles */
+        .page-loading {
+            position: fixed;
+            top: 0; right: 0; bottom: 0; left: 0;
+            width: 100%; height: 100%;
+            transition: all .6s cubic-bezier(0.4, 0, 0.2, 1);
+            background: radial-gradient(ellipse at center, rgba(247, 159, 26, 0.06) 0%, rgba(6, 13, 31, 0.98) 50%, rgba(6, 13, 31, 1) 100%);
+            backdrop-filter: blur(2px);
+            visibility: hidden;
+            opacity: 0;
+            z-index: 9999;
+        }
+        .page-loading.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .page-loading-inner {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            transition: all .4s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+        }
+        .page-loading.active > .page-loading-inner { opacity: 1; }
+        .loading-container {
+            display: flex; align-items: center; justify-content: center;
+            flex-direction: column; position: relative;
+        }
+        .loading-animation {
+            display: flex; align-items: center; justify-content: center;
+            width: 120px; height: 120px; margin-bottom: 2rem;
+            position: relative;
+            filter: drop-shadow(0 0 20px rgba(247, 159, 26, 0.2));
+        }
+        .loading-animation .orbit-ring {
+            position: absolute; border-radius: 50%;
+            border: 2px solid rgba(247, 159, 26, 0.2);
+            animation: rotateOrbit 8s linear infinite;
+        }
+        .orbit-ring:nth-child(1) {
+            width: 100%; height: 100%;
+            border-top: 2px solid var(--orange);
+            border-right: 2px solid rgba(247, 159, 26, 0.3);
+            animation-duration: 2s;
+        }
+        .orbit-ring:nth-child(2) {
+            width: 80%; height: 80%; top: 10%; left: 10%;
+            border-bottom: 2px solid var(--blue-accent);
+            border-left: 2px solid rgba(59, 130, 246, 0.3);
+            animation-duration: 2.5s;
+            animation-direction: reverse;
+        }
+        @keyframes rotateOrbit { to { transform: rotate(360deg); } }
+        .loading-animation .inner-circle {
+            position: absolute;
+            width: 20px; height: 20px; border-radius: 50%;
+            background: var(--orange);
+            box-shadow: 0 0 10px rgba(247, 159, 26, 0.6);
+            animation: spinInner 2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+        }
+        @keyframes spinInner {
+            0% { transform: rotate(0deg) translateX(50px); }
+            100% { transform: rotate(360deg) translateX(50px); }
+        }
+        .loading-animation .core {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 30px; height: 30px; border-radius: 50%;
+            background: linear-gradient(45deg, var(--orange), #d9820f);
+            box-shadow: 0 0 20px rgba(247, 159, 26, 0.6), 0 0 40px rgba(247, 159, 26, 0.3);
+            animation: coreGlow 2s ease-in-out infinite;
+        }
+        @keyframes coreGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(247,159,26,0.6), 0 0 40px rgba(247,159,26,0.3); }
+            50% { box-shadow: 0 0 30px rgba(247,159,26,0.9), 0 0 60px rgba(247,159,26,0.5); }
+        }
+        .page-loading .text {
+            font-weight: 700; letter-spacing: 0.1em;
+            margin-top: 1.5rem; font-size: 1.1rem;
+            background: linear-gradient(90deg, var(--orange), var(--blue-accent), #e8f0ff, var(--blue-accent), var(--orange));
+            background-size: 300% auto;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: textShimmer 3s linear infinite;
+        }
+        @keyframes textShimmer { to { background-position: 300% center; } }
+    </style>
+</head>
+<body>
+
+<div class="page-loading active">
+    <div class="page-loading-inner">
+        <div class="loading-container">
+            <div class="loading-animation">
+                <div class="orbit-ring"></div>
+                <div class="orbit-ring"></div>
+                <div class="inner-circle"></div>
+                <div class="core"></div>
+            </div>
+            <div class="text">Falcon Bridge</div>
+        </div>
+    </div>
+</div>
+
+<!-- Background -->
+<div class="bg-scene">
+    <div class="grid-overlay"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+</div>
+
+<!-- Notification -->
+<div class="notif" id="notif"></div>
+
+<!-- ====== FORGOT PASSWORD MODAL ====== -->
+<div class="modal-overlay" id="forgotModal">
+    <div class="modal-card">
+        <div class="modal-steps">
+            <div class="sdot active" id="sd1"></div>
+            <div class="sdot" id="sd2"></div>
+            <div class="sdot" id="sd3"></div>
+        </div>
+
+        <!-- Step 1: Enter email -->
+        <div id="fStep1">
+            <div class="modal-icon" style="background:rgba(247,159,26,0.1);border:1px solid rgba(247,159,26,0.25);">
+                <i class="fas fa-envelope" style="color:var(--orange);"></i>
+            </div>
+            <div class="modal-title">Reset Password</div>
+            <div class="modal-sub">Enter your registered email and we'll generate a temporary password for you instantly.</div>
+            <input type="email" class="modal-input" id="resetEmail" placeholder="your@email.com">
+            <button class="modal-btn" onclick="generateTempPass()">Generate Temporary Password</button>
+            <button class="modal-btn-ghost" onclick="closeResetModal()">Cancel</button>
+        </div>
+
+        <!-- Step 2: Show & verify temp pass -->
+        <div id="fStep2" style="display:none;">
+            <div class="modal-icon" style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);">
+                <i class="fas fa-key" style="color:#34d399;"></i>
+            </div>
+            <div class="modal-title">Your Temporary Password</div>
+            <div class="modal-sub">Use this password once to verify your identity, then set a new one.</div>
+            <div class="temp-box">
+                <div class="temp-label">Temporary Password</div>
+                <div class="temp-value" id="tempValDisplay">——————</div>
+                <button class="copy-btn" onclick="copyTemp()">
+                    <i class="fas fa-copy"></i> <span id="copyLbl">Copy to clipboard</span>
+                </button>
+            </div>
+            <input type="text" class="modal-input" id="tempInput" placeholder="Type the temporary password above" autocomplete="off" style="text-transform:uppercase;letter-spacing:3px;font-family:'Space Mono',monospace;">
+            <button class="modal-btn" onclick="verifyTemp()">Verify & Continue →</button>
+            <button class="modal-btn-ghost" onclick="goStep(1)">← Back</button>
+        </div>
+
+        <!-- Step 3: New password -->
+        <div id="fStep3" style="display:none;">
+            <div class="modal-icon" style="background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.25);">
+                <i class="fas fa-lock-open" style="color:#a78bfa;"></i>
+            </div>
+            <div class="modal-title">Set New Password</div>
+            <div class="modal-sub">Choose a strong new password for your account.</div>
+            <div class="modal-input-wrap">
+                <input type="password" class="modal-input" id="newPass" placeholder="New password" oninput="calcStrength()">
+                <button class="eye-btn" type="button" onclick="toggleEye('newPass',this)"><i class="fas fa-eye"></i></button>
+            </div>
+            <div class="strength-wrap">
+                <div class="strength-bar"><div class="strength-fill" id="sFill"></div></div>
+                <div class="strength-text" id="sText">Enter a password</div>
+            </div>
+            <div class="modal-input-wrap">
+                <input type="password" class="modal-input" id="confirmPass" placeholder="Confirm new password">
+                <button class="eye-btn" type="button" onclick="toggleEye('confirmPass',this)"><i class="fas fa-eye"></i></button>
+            </div>
+            <button class="modal-btn" onclick="savePassword()">Save New Password ✓</button>
+            <button class="modal-btn-ghost" onclick="goStep(2)">← Back</button>
+        </div>
+    </div>
+</div>
+
+<!-- ====== FORGOT PIN MODAL ====== -->
+<div class="modal-overlay" id="pinHelpModal">
+    <div class="modal-card" style="text-align:center;">
+        <div class="modal-icon" style="background:rgba(247,159,26,0.1);border:1px solid rgba(247,159,26,0.25);">
+            <i class="fas fa-hashtag" style="color:var(--orange);"></i>
+        </div>
+        <div class="modal-title">Forgot Your PIN?</div>
+        <div class="modal-sub">Your PIN is linked to your account. Sign in with your email and password instead — you can update your PIN from your profile afterwards.</div>
+        <button class="modal-btn" onclick="switchToEmail()">Use Email Login Instead</button>
+        <button class="modal-btn-ghost" onclick="document.getElementById('pinHelpModal').classList.remove('open')">Cancel</button>
+    </div>
+</div>
+
+<!-- ====== MAIN CARD ====== -->
+<div class="page-wrap">
+    <div class="form-card">
+
+        <div class="avatar-wrap">
+            <div class="avatar" id="avatarEl">
+                <i class="fas fa-user" style="color:rgba(255,255,255,0.6);"></i>
+            </div>
+            <div class="avatar-dot"></div>
+        </div>
+
+        <div class="form-header">
+            <h2>Welcome Back</h2>
+            <p>Sign in to your Falcon Bridge account</p>
+        </div>
+
+        <div class="welcome-box">
+            <div class="welcome-name" id="welcomeName">Falcon Bridge</div>
+            <div class="welcome-email" id="welcomeEmail">Please enter your login credentials</div>
+        </div>
+
+        <div class="mode-toggle">
+            <span class="mode-label active" id="pinLabel">PIN</span>
+            <label class="tog-wrap">
+                <input type="checkbox" id="loginToggle">
+                <span class="tog-slider"></span>
+            </label>
+            <span class="mode-label" id="emailLabel">Email</span>
+        </div>
+
+        <!-- PIN form -->
+        <div id="pinForm">
+            <p style="text-align:center;font-size:13px;color:var(--text-muted);margin-bottom:16px;">Enter your 4-digit PIN</p>
+            <div class="pin-dots">
+                <div class="pin-dot" id="d1"></div>
+                <div class="pin-dot" id="d2"></div>
+                <div class="pin-dot" id="d3"></div>
+                <div class="pin-dot" id="d4"></div>
+            </div>
+            <div class="keypad">
+                <button class="key" data-key="1">1</button>
+                <button class="key" data-key="2">2</button>
+                <button class="key" data-key="3">3</button>
+                <button class="key" data-key="4">4</button>
+                <button class="key" data-key="5">5</button>
+                <button class="key" data-key="6">6</button>
+                <button class="key" data-key="7">7</button>
+                <button class="key" data-key="8">8</button>
+                <button class="key" data-key="9">9</button>
+                <button class="key back" id="backBtn"><i class="fas fa-arrow-left"></i></button>
+                <button class="key" data-key="0">0</button>
+                <button class="key clear" id="clearBtn">Clear</button>
+            </div>
+            <div class="meta-row">
+                <label class="remember-label"><input type="checkbox" id="rememberPin"> Remember me</label>
+                <button class="forgot-btn" onclick="document.getElementById('pinHelpModal').classList.add('open')">Forgot PIN?</button>
+            </div>
+        </div>
+
+        <!-- Email form -->
+        <div id="emailForm" class="hidden">
+            <div class="field-group">
+                <div class="field-input-wrap">
+                    <input type="text" id="loginEmail" class="field-input" placeholder="Email or Account Number">
+                    <i class="fas fa-envelope field-icon"></i>
+                </div>
+            </div>
+            <div class="field-group">
+                <div class="field-input-wrap">
+                    <input type="password" id="loginPassword" class="field-input" placeholder="Password">
+                    <i class="fas fa-lock field-icon"></i>
+                    <button class="eye-btn" type="button" onclick="toggleEye('loginPassword', this)">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="meta-row">
+                <label class="remember-label"><input type="checkbox" id="rememberEmail"> Remember me</label>
+                <button class="forgot-btn" onclick="document.getElementById('forgotModal').classList.add('open')">Forgot Password?</button>
+            </div>
+        </div>
+
+        <button class="btn-primary hidden" id="loginButton">Sign In</button>
+
+        <hr class="divider">
+        <p style="text-align:center;font-size:14px;color:var(--text-muted);margin-bottom:20px;">
+            Don't have an account? <a href="register.html" style="color:var(--orange);font-weight:500;">Create Account</a>
+        </p>
+
+        <div class="security-row">
+            <div class="security-badge"><div class="si"><i class="fas fa-shield-alt" style="color:#34d399;"></i></div><p>Secure</p></div>
+            <div class="security-badge"><div class="si"><i class="fas fa-lock" style="color:var(--orange);"></i></div><p>256-bit SSL</p></div>
+            <div class="security-badge"><div class="si"><i class="fas fa-user-shield" style="color:#c084fc;"></i></div><p>Protected</p></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+   const SUPABASE_URL = 'https://nwivtevbjpiahbqahhtc.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_6xwR-eI16cLx02w_7nO-RQ_SLMYunVE';
+    let currentUser = null, pinInput = '', isPinMode = true;
+    let tempPass = '', resetUser = null;
+
+    // ============ INIT ============
+    document.addEventListener('DOMContentLoaded', () => {
+        try {
+            const u = JSON.parse(localStorage.getItem('currentUser') || 'null');
+            if (u?.id) { window.location.href = 'dashboardfalcon.html'; return; }
+        } catch(e) {}
+
+        loadRemembered();
+        setupKeypad();
+
+        document.getElementById('loginToggle').addEventListener('change', function() {
+            isPinMode = !this.checked;
+            document.getElementById('pinLabel').classList.toggle('active', isPinMode);
+            document.getElementById('emailLabel').classList.toggle('active', !isPinMode);
+            document.getElementById('pinForm').classList.toggle('hidden', !isPinMode);
+            document.getElementById('emailForm').classList.toggle('hidden', isPinMode);
+            document.getElementById('loginButton').classList.toggle('hidden', isPinMode);
+            if (!isPinMode) setTimeout(() => document.getElementById('loginEmail').focus(), 100);
+            pinInput = ''; updateDots();
+        });
+
+        document.getElementById('loginButton').addEventListener('click', attemptLogin);
+
+        document.getElementById('loginEmail').addEventListener('input', async function() {
+            const v = this.value.trim();
+            if (v.length < 3) return;
+            const cached = (JSON.parse(localStorage.getItem('localUsers') || '[]')).find(u => u.email === v || u.account_number === v);
+            if (cached) { setUser(cached); return; }
+            const fetched = await dbFetch(v);
+            if (fetched) { setUser(fetched); cacheUser(fetched); }
+        });
+
+        document.addEventListener('keydown', e => {
+            if (isPinMode && !e.target.matches('input')) {
+                if (/^[0-9]$/.test(e.key)) addPin(e.key);
+                else if (e.key === 'Backspace') removePin();
+                else if (e.key === 'Enter' && pinInput.length === 4) attemptLogin();
+            }
+        });
+
+        setTimeout(() => {
+            const l = document.getElementById('pageLoader');
+            l.classList.add('hide');
+            setTimeout(() => l.remove(), 600);
+        }, 800);
+    });
+
+    // ============ EYE TOGGLE ============
+    function toggleEye(inputId, btn) {
+        const inp = document.getElementById(inputId);
+        const ic = btn.querySelector('i');
+        if (inp.type === 'password') {
+            inp.type = 'text';
+            ic.classList.replace('fa-eye', 'fa-eye-slash');
+        } else {
+            inp.type = 'password';
+            ic.classList.replace('fa-eye-slash', 'fa-eye');
+        }
+    }
+
+    // ============ REMEMBERED USER ============
+    function loadRemembered() {
+        const email = localStorage.getItem('rememberedEmail');
+        if (!email) return;
+        const u = (JSON.parse(localStorage.getItem('localUsers') || '[]')).find(x => x.email === email || x.account_number === email);
+        if (u) setUser(u);
+    }
+
+    function setUser(user) {
+        currentUser = user;
+        const av = document.getElementById('avatarEl');
+        if (user.profile_picture_url) {
+            av.innerHTML = `<img src="${user.profile_picture_url}" alt="${user.name}">`;
+        } else {
+            const i = user.name ? user.name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2) : '?';
+            av.innerHTML = `<span style="font-size:28px;font-weight:700;color:white;font-family:'Outfit',sans-serif;">${i}</span>`;
+        }
+        document.getElementById('welcomeName').textContent = `Welcome back, ${user.name?.split(' ')[0] || 'User'}!`;
+        document.getElementById('welcomeEmail').textContent = user.email || user.account_number || '';
+    }
+
+    // ============ KEYPAD ============
+    function setupKeypad() {
+        document.querySelectorAll('.key[data-key]').forEach(b => b.addEventListener('click', () => addPin(b.dataset.key)));
+        document.getElementById('backBtn').addEventListener('click', removePin);
+        document.getElementById('clearBtn').addEventListener('click', () => { pinInput = ''; updateDots(); });
+    }
+    function addPin(k) {
+        if (pinInput.length >= 4) return;
+        pinInput += k; updateDots();
+        if (pinInput.length === 4) setTimeout(attemptLogin, 300);
+    }
+    function removePin() { pinInput = pinInput.slice(0,-1); updateDots(); }
+    function updateDots(err=false) {
+        for (let i=1; i<=4; i++) {
+            const d = document.getElementById(`d${i}`);
+            d.classList.remove('filled','error');
+            if (i <= pinInput.length) d.classList.add(err ? 'error' : 'filled');
+        }
+    }
+
+    // ============ LOGIN ============
+    async function attemptLogin() {
+        if (isPinMode) await pinLogin(); else await emailLogin();
+    }
+
+    async function pinLogin() {
+        if (!currentUser) {
+            showNotif('Switch to Email mode and enter your email first', 'red');
+            document.getElementById('loginToggle').checked = true;
+            document.getElementById('loginToggle').dispatchEvent(new Event('change'));
+            return;
+        }
+        if (pinInput.length !== 4) { showNotif('Enter your 4-digit PIN', 'red'); return; }
+        if (currentUser.login_pin === pinInput) { completeLogin(currentUser); return; }
+        showNotif('Verifying...', 'blue');
+        const user = await dbVerifyPin(currentUser.email || currentUser.account_number, pinInput);
+        if (user) { completeLogin(user); }
+        else { showNotif('Incorrect PIN. Try again.', 'red'); updateDots(true); setTimeout(() => { pinInput=''; updateDots(); }, 600); }
+    }
+
+    async function emailLogin() {
+        const email = document.getElementById('loginEmail').value.trim();
+        const pw = document.getElementById('loginPassword').value;
+        if (!email || !pw) { showNotif('Please fill in all fields', 'red'); return; }
+        showNotif('Signing in...', 'blue');
+        const cached = (JSON.parse(localStorage.getItem('localUsers')||'[]')).find(u => (u.email===email||u.account_number===email) && u.password===pw);
+        if (cached) { completeLogin(cached); return; }
+        const user = await dbLogin(email, pw);
+        if (user) completeLogin(user);
+        else { showNotif('Incorrect email or password', 'red'); document.getElementById('loginPassword').value = ''; }
+    }
+
+    function completeLogin(user) {
+        const remId = isPinMode ? 'rememberPin' : 'rememberEmail';
+        if (document.getElementById(remId)?.checked) localStorage.setItem('rememberedEmail', user.email || user.account_number);
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        cacheUser(user);
+        showNotif('Login successful! Redirecting...', 'green');
+        setTimeout(() => window.location.href = 'dashboardfalcon.html', 1500);
+    }
+
+    function cacheUser(user) {
+        const arr = JSON.parse(localStorage.getItem('localUsers')||'[]');
+        const i = arr.findIndex(u => u.id === user.id);
+        if (i >= 0) arr[i] = user; else arr.push(user);
+        localStorage.setItem('localUsers', JSON.stringify(arr));
+    }
+
+    // ============ FORGOT PASSWORD FLOW ============
+
+    // Step navigation
+    function goStep(n) {
+        [1,2,3].forEach(i => {
+            document.getElementById(`fStep${i}`).style.display = i===n ? 'block' : 'none';
+            const d = document.getElementById(`sd${i}`);
+            d.classList.remove('active','done');
+            if (i < n) d.classList.add('done');
+            else if (i === n) d.classList.add('active');
+        });
+    }
+
+    function closeResetModal() {
+        document.getElementById('forgotModal').classList.remove('open');
+        setTimeout(() => {
+            goStep(1);
+            document.getElementById('resetEmail').value = '';
+            document.getElementById('tempInput').value = '';
+            document.getElementById('newPass').value = '';
+            document.getElementById('confirmPass').value = '';
+            document.getElementById('sFill').style.width = '0%';
+            document.getElementById('sText').textContent = 'Enter a password';
+            tempPass = ''; resetUser = null;
+        }, 300);
+    }
+
+    // Close on overlay click
+    document.getElementById('forgotModal').addEventListener('click', function(e) { if (e.target===this) closeResetModal(); });
+    document.getElementById('pinHelpModal').addEventListener('click', function(e) { if (e.target===this) this.classList.remove('open'); });
+
+    async function generateTempPass() {
+        const email = document.getElementById('resetEmail').value.trim();
+        if (!email) { showNotif('Enter your email address', 'red'); return; }
+
+        showNotif('Looking up your account...', 'blue');
+
+        // Check local first
+        let user = (JSON.parse(localStorage.getItem('localUsers')||'[]')).find(u => u.email === email);
+        if (!user) user = await dbFetch(email);
+        if (!user) { showNotif('No account found with that email', 'red'); return; }
+
+        resetUser = user;
+        cacheUser(user);
+
+        // Generate secure temp password
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        tempPass = Array.from({length: 8}, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+
+        document.getElementById('tempValDisplay').textContent = tempPass;
+        document.getElementById('tempInput').value = '';
+        goStep(2);
+        showNotif('Temporary password ready!', 'green');
+    }
+
+    function copyTemp() {
+        const text = tempPass;
+        navigator.clipboard?.writeText(text).catch(() => {
+            const el = document.createElement('textarea');
+            el.value = text; document.body.appendChild(el); el.select();
+            document.execCommand('copy'); document.body.removeChild(el);
+        });
+        document.getElementById('copyLbl').textContent = '✓ Copied!';
+        setTimeout(() => document.getElementById('copyLbl').textContent = 'Copy to clipboard', 2000);
+    }
+
+    function verifyTemp() {
+        const entered = document.getElementById('tempInput').value.trim().toUpperCase().replace(/\s/g,'');
+        if (!entered) { showNotif('Please enter the temporary password', 'red'); return; }
+        if (entered !== tempPass) {
+            showNotif('Incorrect temporary password', 'red');
+            const inp = document.getElementById('tempInput');
+            inp.style.borderColor = 'rgba(239,68,68,0.7)';
+            setTimeout(() => inp.style.borderColor = '', 2000);
+            return;
+        }
+        goStep(3);
+        setTimeout(() => document.getElementById('newPass').focus(), 100);
+    }
+
+    function calcStrength() {
+        const v = document.getElementById('newPass').value;
+        let s = 0;
+        if (v.length >= 6) s++;
+        if (v.length >= 10) s++;
+        if (/[A-Z]/.test(v)) s++;
+        if (/[0-9]/.test(v)) s++;
+        if (/[^A-Za-z0-9]/.test(v)) s++;
+        const levels = [
+            {w:'0%', c:'transparent', t:'Enter a password'},
+            {w:'20%', c:'#ef4444', t:'Very weak'},
+            {w:'40%', c:'#f97316', t:'Weak'},
+            {w:'60%', c:'#eab308', t:'Fair'},
+            {w:'80%', c:'#22c55e', t:'Strong'},
+            {w:'100%', c:'#10b981', t:'Very strong'},
+        ];
+        const l = levels[s];
+        document.getElementById('sFill').style.cssText = `width:${l.w};background:${l.c};`;
+        document.getElementById('sText').style.color = l.c;
+        document.getElementById('sText').textContent = l.t;
+    }
+
+    async function savePassword() {
+        const np = document.getElementById('newPass').value;
+        const cp = document.getElementById('confirmPass').value;
+        if (!np || np.length < 6) { showNotif('Password must be at least 6 characters', 'red'); return; }
+        if (np !== cp) { showNotif('Passwords do not match', 'red'); return; }
+
+        showNotif('Saving your new password...', 'blue');
+
+        try {
+            const r = await fetch(`${SUPABASE_URL}/rest/v1/users?id=eq.${resetUser.id}`, {
+                method: 'PATCH',
+                headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+                body: JSON.stringify({ password: np })
+            });
+            if (!r.ok) throw new Error();
+
+            // Update local cache
+            const arr = JSON.parse(localStorage.getItem('localUsers')||'[]');
+            const i = arr.findIndex(u => u.id === resetUser.id);
+            if (i >= 0) { arr[i].password = np; localStorage.setItem('localUsers', JSON.stringify(arr)); }
+
+            showNotif('Password updated! Please sign in.', 'green');
+            closeResetModal();
+
+            // Auto-switch to email and prefill
+            setTimeout(() => {
+                document.getElementById('loginToggle').checked = true;
+                document.getElementById('loginToggle').dispatchEvent(new Event('change'));
+                document.getElementById('loginEmail').value = resetUser.email || '';
+                setUser({...resetUser, password: np});
+                document.getElementById('loginPassword').focus();
+            }, 600);
+
+        } catch {
+            showNotif('Failed to update. Please try again.', 'red');
+        }
+    }
+
+    function switchToEmail() {
+        document.getElementById('pinHelpModal').classList.remove('open');
+        document.getElementById('loginToggle').checked = true;
+        document.getElementById('loginToggle').dispatchEvent(new Event('change'));
+    }
+
+    // ============ SUPABASE ============
+    async function dbFetch(id) {
+        try {
+            const r = await fetch(`${SUPABASE_URL}/rest/v1/users?select=*&or=(email.eq.${encodeURIComponent(id)},account_number.eq.${encodeURIComponent(id)})`, { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` } });
+            return (await r.json())?.[0] || null;
+        } catch { return null; }
+    }
+    async function dbVerifyPin(id, pin) {
+        try {
+            const r = await fetch(`${SUPABASE_URL}/rest/v1/users?select=*&or=(email.eq.${encodeURIComponent(id)},account_number.eq.${encodeURIComponent(id)})&login_pin=eq.${pin}`, { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` } });
+            return (await r.json())?.[0] || null;
+        } catch { return null; }
+    }
+    async function dbLogin(id, pw) {
+        try {
+            const r = await fetch(`${SUPABASE_URL}/rest/v1/users?select=*&or=(email.eq.${encodeURIComponent(id)},account_number.eq.${encodeURIComponent(id)})&password=eq.${encodeURIComponent(pw)}`, { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` } });
+            return (await r.json())?.[0] || null;
+        } catch { return null; }
+    }
+
+    // ============ NOTIFICATION ============
+    function showNotif(msg, type='blue') {
+        const el = document.getElementById('notif');
+        el.style.background = {blue:'#2563eb',green:'#059669',red:'#dc2626'}[type] || '#2563eb';
+        el.textContent = msg; el.style.display = 'block';
+        clearTimeout(el._t); el._t = setTimeout(() => el.style.display='none', 4000);
+    }
+</script>
+
+<script>
+    // Hide loader
+window.onload = function() {
+    const preloader = document.querySelector('.page-loading');
+    setTimeout(function() {
+        preloader.classList.remove('active');
+        setTimeout(function() { preloader.remove(); }, 500);
+    }, 800);
+};
+</script>
+<div class="gtranslate_wrapper"></div>
+<script>window.gtranslateSettings = {"default_language":"en","detect_browser_language":true,"wrapper_selector":".gtranslate_wrapper","flag_size":16,"switcher_open_direction":"top","alt_flags":{"en":"usa"}}</script>
+<script src="https://cdn.gtranslate.net/widgets/latest/dwf.js" defer></script>
+
+</body>
+</html>

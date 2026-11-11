@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en" x-data="{ darkMode: false, mobileMenuOpen: false }"
+    x-init="darkMode = localStorage.getItem('darkMode') === 'true' || (!localStorage.getItem('darkMode') && window.matchMedia('(prefers-color-scheme: dark)').matches)"
+    :class="{ 'dark': darkMode }">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Falcon Bridge — International Banking & Wealth</title>
+<meta name="description" content="Falcon Bridge — international banking with integrity. Cross-border payments, multi-currency accounts, wealth management, in partnership with Maybank, HSBC, DBS, Citi and leading global institutions.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦅</text></svg>">
+<script src="https://cdn.tailwindcss.com/?plugins=forms,typography,aspect-ratio,line-clamp"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: { extend: {
+    colors: {
+      primary: { 50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 300: '#a5b4fc', 400: '#818cf8', DEFAULT: '#4f46e5', 500: '#4f46e5', 600: '#4338ca', 700: '#3730a3' },
+      gold: { 50: '#fefce8', 100: '#fef9c3', 200: '#fef08a', 300: '#fde047', 400: '#facc15', DEFAULT: '#eab308', 500: '#f79f1a', 600: '#d9820f', 700: '#a16207' },
+      navy: { 50: '#f0f4f8', 100: '#d9e2ec', 200: '#bcccdc', 300: '#9fb3c8', 400: '#829ab1', DEFAULT: '#1e293b', 600: '#0f172a', 700: '#0b1120' },
+      slate: { 50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 300: '#cbd5e1', 400: '#94a3b8', 500: '#64748b', 600: '#475569', 700: '#334155', 800: '#1e293b', 900: '#0f172a' }
+    },
+    fontFamily: { 'display': ['Inter', 'system-ui'], 'sans': ['Inter', 'system-ui'] }
+  } }
+}
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b1120;--gold:#f79f1a}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui;font-feature-settings:"ss01","cv11";background:#f8fafc;transition:background .3s;-webkit-font-smoothing:antialiased}
+.dark body{background:#0f172a}
+h1,h2,h3{letter-spacing:-.03em;font-weight:800}
+h2,h3{color:#0b1120}.dark h2,.dark h3{color:#f8fafc}
+.logo-text{font-weight:800;letter-spacing:-.02em}
+:focus-visible{outline:2px solid #f79f1a;outline-offset:3px}
+/* grain */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.05;mix-blend-mode:overlay;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hero-gradient{background:radial-gradient(60% 60% at 75% 50%,rgba(247,159,26,.16),transparent 70%),linear-gradient(145deg,#0b1120 0%,#1e293b 60%,#2d3b4f 100%)}
+.dark .hero-gradient{background:radial-gradient(60% 60% at 75% 50%,rgba(247,159,26,.22),transparent 70%),linear-gradient(145deg,#000 0%,#020617 55%,#0f172a 100%)}
+.section-alt{background:#fff}.dark .section-alt{background:#1e293b}
+.coat-badge{background:linear-gradient(145deg,#fef9c3,#fde047);border:2px solid #ca8a04;color:#78350f;box-shadow:0 8px 25px rgba(247,159,26,.25)}
+.dark .coat-badge{background:linear-gradient(145deg,#1e293b,#0f172a);border-color:#f79f1a;color:#fef08a;box-shadow:0 0 24px rgba(247,159,26,.25)}
+/* glass + tilt */
+.glass{position:relative;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);border:1px solid #cbd5e1;
+ box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(11,17,32,.2),0 14px 34px -10px rgba(11,17,32,.25),0 0 0 1px rgba(247,159,26,.06);border-radius:1rem}
+.dark .glass{background:rgba(15,23,42,.8);border-color:rgba(247,159,26,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 2px #000,0 18px 40px -12px #000,0 0 22px rgba(247,159,26,.08)}
+[data-tilt]{transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out,box-shadow .25s;transform-style:preserve-3d}
+[data-tilt]::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;
+ background:radial-gradient(180px circle at var(--mx,50%) var(--my,50%),rgba(250,204,21,.28),transparent 60%)}
+[data-tilt].on::after{opacity:1}[data-tilt].on{transition:transform .06s}
+.partner-badge{background:rgba(255,255,255,.7);backdrop-filter:blur(4px);border:1px solid rgba(247,159,26,.3);padding:.4rem 1.2rem;border-radius:100px;font-weight:600;font-size:.85rem;display:inline-flex;align-items:center;gap:.5rem;color:#0f172a;transition:all .2s}
+.dark .partner-badge{background:rgba(30,41,59,.7);border-color:rgba(247,159,26,.25);color:#e2e8f0}
+.hero-gradient .partner-badge{color:#0f172a}.hero-gradient .partner-badge{background:rgba(255,255,255,.85)}
+.flip{display:inline-grid;perspective:600px;cursor:default}
+.flip>span{grid-area:1/1;backface-visibility:hidden;transition:transform .5s}
+.flip>span:last-child{transform:rotateX(180deg);justify-content:center;background:#f79f1a;color:#0b1120;border-color:#f79f1a}
+.flip:hover>span:first-child,.flip:focus>span:first-child{transform:rotateX(-180deg)}
+.flip:hover>span:last-child,.flip:focus>span:last-child{transform:rotateX(0)}
+/* buttons */
+.btn-gold{background:linear-gradient(180deg,#fbb43a,#f79f1a 45%,#d9820f);color:#fff;border-top:1px solid rgba(255,255,255,.7);
+ box-shadow:0 4px 0 #a16207,0 10px 24px rgba(247,159,26,.35),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .1s,box-shadow .1s;position:relative;overflow:hidden}
+.btn-gold:active{transform:translateY(3px);box-shadow:0 1px 0 #a16207,inset 0 3px 6px rgba(0,0,0,.3)}
+.dark .btn-gold{box-shadow:0 4px 0 #a16207,0 0 24px rgba(247,159,26,.25),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn-shine{position:relative;overflow:hidden}
+.btn-shine::after{content:'';position:absolute;top:-50%;left:-70%;width:60%;height:200%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:rotate(25deg);transition:left .45s}
+.btn-shine:hover::after{left:120%}
+/* eyebrow */
+.eyebrow{display:inline-flex;flex-direction:column;align-items:center;gap:.5rem}
+.eyebrow::after{content:"";height:2px;width:0;background:linear-gradient(90deg,#f79f1a,#facc15);transition:width .8s .2s}
+.in .eyebrow::after,.eyebrow.in::after{width:48px}
+/* reveal */
+.rv{opacity:0;transform:perspective(900px) translate3d(0,28px,-50px) rotateX(6deg);transition:opacity .7s,transform .7s}
+.rv.in{opacity:1;transform:none}
+/* 3D globe */
+.scene{width:340px;height:340px;perspective:1000px;position:relative;display:flex;align-items:center;justify-content:center}
+.halo{position:absolute;inset:-20%;background:radial-gradient(circle,rgba(247,159,26,.28),transparent 62%);filter:blur(10px)}
+.tilt{width:320px;height:320px;transform-style:preserve-3d;transform:rotateX(var(--gx,-14deg)) rotateY(var(--gy,0deg));transition:transform .2s}
+.globe{position:absolute;inset:0;transform-style:preserve-3d;animation:spin 36s linear infinite}
+.body{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2d3b4f,#0f172a 60%,#020617);box-shadow:inset -20px -20px 60px #000,0 0 60px rgba(247,159,26,.2)}
+.ring{position:absolute;inset:0;border:1px solid rgba(250,204,21,.5);border-radius:50%}
+.lat{position:absolute;inset:0;border:1px solid rgba(250,204,21,.28);border-radius:50%}
+.core{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:radial-gradient(#fff,#facc15 40%,#f79f1a);box-shadow:0 0 30px 10px rgba(247,159,26,.7),0 0 80px 24px rgba(247,159,26,.35);animation:pulse 3s ease-in-out infinite}
+.dot{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#facc15;box-shadow:0 0 12px 3px rgba(247,159,26,.8)}
+.orbit{position:absolute;inset:-14%;border:1px solid rgba(247,159,26,.45);border-radius:50%;transform:rotateX(72deg) rotateY(-18deg);animation:orb 18s linear infinite}
+.orbit::after{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 14px 4px #f79f1a}
+@keyframes spin{to{transform:rotateY(360deg)}}
+@keyframes orb{to{transform:rotateX(72deg) rotateY(-18deg) rotateZ(360deg)}}
+@keyframes pulse{50%{transform:scale(1.2)}}
+.arc{stroke-dasharray:6 8;animation:dash 3s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-56}}
+/* map */
+.land{fill:#cbd5e1;stroke:#94a3b8;stroke-width:1;transition:fill .25s,filter .25s;cursor:pointer}
+.dark .land{fill:#1e293b;stroke:#334155}
+.land.hot{fill:#f79f1a;stroke:#facc15;filter:drop-shadow(0 0 10px rgba(247,159,26,.6))}
+.hub{fill:#f79f1a;stroke:#fff;stroke-width:1.5;pointer-events:none}
+/* marquee */
+.marquee-container{overflow:hidden;white-space:nowrap}
+.dark .hdr-line{border-color:rgba(247,159,26,.2)}
+@media (max-width:640px){.scene{transform:scale(.82);margin:-30px 0}.partner-badge{font-size:.7rem;padding:.25rem .8rem}.coat-badge{font-size:1.5rem}}
+@media (hover:none){[data-tilt]{transform:none!important}[data-tilt]::after{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ .rv{opacity:1;transform:none}[data-tilt]{transform:none!important}.eyebrow::after{width:48px}}
+</style>
+</head>
+<body>
+
+<div class="fixed inset-0 z-[9999] bg-white/90 dark:bg-navy-600/90 backdrop-blur-sm flex items-center justify-center transition-opacity duration-700" id="preloader">
+  <div class="text-center">
+    <div class="w-14 h-14 border-4 border-gold-300 border-t-gold-500 rounded-full animate-spin mx-auto mb-4"></div>
+    <div class="text-navy-700 dark:text-white font-extrabold text-xl tracking-wider">FALCON BRIDGE</div>
+    <div class="text-gold-500 font-bold text-lg tracking-wider">INTERNATIONAL</div>
+    <div class="text-slate-500 dark:text-slate-400 text-sm mt-1">Banking Beyond Borders</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="sticky top-0 z-50 bg-white/85 dark:bg-navy/85 backdrop-blur-xl border-b border-slate-300/60 dark:border-gold-500/20 shadow-sm">
+  <div class="bg-gradient-to-r from-gold-50 via-yellow-100 to-amber-50 dark:from-navy-700 dark:via-navy dark:to-navy-600 border-b border-gold-200/50 dark:border-gold-500/20 py-1.5">
+    <div class="max-w-7xl mx-auto px-4 flex items-center justify-between flex-wrap gap-1">
+      <div class="flex items-center gap-3 text-xs font-semibold text-gold-700 dark:text-gold-300">
+        <i class="fas fa-crown text-gold-500"></i>
+        <span class="hidden sm:inline">FALCON BRIDGE INTERNATIONAL</span><span class="hidden md:inline">·</span>
+        <span class="hidden md:inline">Integrity · Progress · Global Reach</span>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="partner-badge"><i class="fas fa-handshake text-gold-500"></i> Maybank</span>
+        <span class="partner-badge"><i class="fas fa-handshake text-gold-500"></i> HSBC</span>
+        <span class="partner-badge hidden sm:inline-flex"><i class="fas fa-handshake text-gold-500"></i> DBS</span>
+        <span class="partner-badge hidden lg:inline-flex"><i class="fas fa-handshake text-gold-500"></i> Citi</span>
+      </div>
+    </div>
+  </div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-16 lg:h-20">
+      <div class="flex items-center gap-3">
+        <div class="coat-badge rounded-full w-10 h-10 lg:w-12 lg:h-12 flex items-center justify-center text-xl lg:text-2xl"><i class="fas fa-globe"></i></div>
+        <div>
+          <h1 class="logo-text text-xl lg:text-2xl text-navy-700 dark:text-white">FALCON BRIDGE <span class="text-gold-500">INTL</span></h1>
+          <p class="text-[9px] lg:text-[10px] uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400 font-semibold">· global banking ·</p>
+        </div>
+      </div>
+      <div class="hidden lg:flex items-center gap-1">
+        <template x-for="l in ['Home','About','Products','Partners','Contact']"><a href="#" x-text="l" class="px-4 py-2 text-slate-700 dark:text-slate-200 font-medium hover:text-gold-500 dark:hover:text-gold-400 transition rounded-lg hover:bg-primary-50 dark:hover:bg-navy-700"></a></template>
+      </div>
+      <div class="hidden lg:flex items-center gap-3">
+        <button aria-label="Toggle dark mode" @click="darkMode = !darkMode; localStorage.setItem('darkMode', darkMode)" class="p-2.5 rounded-xl bg-slate-100 dark:bg-navy-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-navy-600 transition"><i class="fas fa-sun dark:hidden"></i><i class="fas fa-moon hidden dark:block"></i></button>
+        <a href="login.html" class="px-5 py-2.5 text-gold-600 dark:text-gold-400 font-semibold hover:text-gold-700 dark:hover:text-gold-300 transition"><i class="fas fa-sign-in-alt mr-2"></i>Login</a>
+        <a href="register.html" class="btn-gold btn-shine px-6 py-2.5 font-bold rounded-xl"><i class="fas fa-user-plus mr-2"></i>Register</a>
+      </div>
+      <button aria-label="Open menu" @click="mobileMenuOpen = !mobileMenuOpen" class="lg:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-navy-700 text-slate-600 dark:text-slate-300"><i class="fas fa-bars text-xl"></i></button>
+    </div>
+  </div>
+  <div x-show="mobileMenuOpen" x-transition class="lg:hidden absolute top-full left-0 right-0 bg-white/95 dark:bg-navy/95 backdrop-blur-xl border-t border-slate-200 dark:border-slate-700 shadow-xl">
+    <div class="px-4 py-5 space-y-2">
+      <template x-for="m in [['home','Home'],['info-circle','About'],['university','Products'],['handshake','Partners'],['envelope','Contact']]"><a href="#" class="flex items-center px-4 py-3 text-slate-700 dark:text-slate-200 hover:bg-primary-50 dark:hover:bg-navy-700 rounded-xl"><i class="fas w-6 text-gold-500" :class="'fa-'+m[0]"></i><span x-text="m[1]"></span></a></template>
+      <div class="pt-3 border-t border-slate-200 dark:border-slate-700 flex flex-col gap-2">
+        <button @click="darkMode = !darkMode; localStorage.setItem('darkMode', darkMode)" class="flex items-center w-full px-4 py-3 text-slate-700 dark:text-slate-200 hover:bg-primary-50 dark:hover:bg-navy-700 rounded-xl"><i class="fas fa-adjust mr-3"></i><span x-text="darkMode ? 'Switch to Light' : 'Switch to Dark'"></span></button>
+        <div class="flex gap-3 mt-2">
+          <a href="login.html" class="flex-1 text-center px-4 py-3 bg-primary-50 dark:bg-navy-700 text-gold-600 dark:text-gold-400 font-semibold rounded-xl"><i class="fas fa-sign-in-alt mr-2"></i>Login</a>
+          <a href="register.html" class="flex-1 text-center px-4 py-3 btn-gold font-bold rounded-xl"><i class="fas fa-user-plus mr-2"></i>Register</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="relative hero-gradient text-white overflow-hidden">
+  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32">
+    <div class="grid lg:grid-cols-2 gap-12 items-center">
+      <div class="text-center lg:text-left">
+        <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full mb-6 border border-gold-500/30"
+             x-data="{i:0,r:['Americas','Europe','Africa','Middle East','Asia-Pacific','Oceania']}" x-init="setInterval(()=>i=(i+1)%6,2000)">
+          <i class="fas fa-crown text-gold-400"></i>
+          <span class="text-sm font-semibold tracking-wide">GLOBAL BANKING · <span class="text-gold-300 inline-block min-w-[7.5rem] text-left uppercase" x-text="r[i]"></span></span>
+        </div>
+        <h1 class="text-4xl sm:text-5xl lg:text-7xl leading-[1.05] mb-6 text-white">Banking <span class="bg-gradient-to-r from-gold-300 to-gold-500 bg-clip-text text-transparent">Beyond Borders</span></h1>
+        <p class="text-lg text-slate-200 mb-6 max-w-xl leading-relaxed mx-auto lg:mx-0">Falcon Bridge connects you to the world's financial network — cross-border payments, multi-currency accounts, wealth management, and sovereign-grade security trusted by clients across 180+ countries.</p>
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 mb-8">
+          <div class="coat-badge rounded-full w-14 h-14 flex items-center justify-center text-3xl flex-shrink-0"><i class="fas fa-globe"></i></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="partner-badge"><i class="fas fa-handshake text-gold-500"></i> Maybank</span>
+            <span class="partner-badge"><i class="fas fa-handshake text-gold-500"></i> HSBC</span>
+            <span class="partner-badge"><i class="fas fa-handshake text-gold-500"></i> DBS</span>
+            <span class="partner-badge hidden sm:inline-flex"><i class="fas fa-handshake text-gold-500"></i> Citi</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap justify-center lg:justify-start gap-4">
+          <a href="register.html" class="btn-gold btn-shine inline-flex items-center px-8 py-3.5 font-bold rounded-xl"><i class="fas fa-user-plus mr-3"></i>Open Global Account</a>
+          <a href="#network" class="inline-flex items-center px-8 py-3.5 bg-white/10 backdrop-blur-sm hover:bg-white/20 border border-white/25 rounded-xl font-semibold transition-all"><i class="fas fa-info-circle mr-3"></i>Learn More</a>
+        </div>
+      </div>
+
+      <!-- CSS 3D globe -->
+      <div class="flex justify-center">
+        <div class="scene" id="scene" role="img" aria-label="Rotating 3D globe connecting Americas, Europe, Africa, Middle East, Asia-Pacific and Oceania">
+          <div class="halo"></div>
+          <div class="tilt" id="tilt">
+            <div class="body"></div>
+            <div class="orbit"></div>
+            <div class="globe">
+              <div class="ring" style="transform:rotateY(0deg)"></div><div class="ring" style="transform:rotateY(30deg)"></div><div class="ring" style="transform:rotateY(60deg)"></div>
+              <div class="ring" style="transform:rotateY(90deg)"></div><div class="ring" style="transform:rotateY(120deg)"></div><div class="ring" style="transform:rotateY(150deg)"></div>
+              <div class="lat" style="transform:rotateX(90deg)"></div>
+              <div class="lat" style="transform:rotateX(90deg) translateZ(80px) scale(.866)"></div><div class="lat" style="transform:rotateX(90deg) translateZ(-80px) scale(.866)"></div>
+              <div class="lat" style="transform:rotateX(90deg) translateZ(125px) scale(.62)"></div><div class="lat" style="transform:rotateX(90deg) translateZ(-125px) scale(.62)"></div>
+              <!-- region hubs: Americas, Europe, Africa, Middle East, Asia-Pacific, Oceania -->
+              <div class="dot" style="transform:rotateY(-100deg) rotateX(30deg) translateZ(160px)"></div>
+              <div class="dot" style="transform:rotateY(10deg) rotateX(45deg) translateZ(160px)"></div>
+              <div class="dot" style="transform:rotateY(20deg) rotateX(-5deg) translateZ(160px)"></div>
+              <div class="dot" style="transform:rotateY(48deg) rotateX(25deg) translateZ(160px)"></div>
+              <div class="dot" style="transform:rotateY(105deg) rotateX(20deg) translateZ(160px)"></div>
+              <div class="dot" style="transform:rotateY(145deg) rotateX(-28deg) translateZ(160px)"></div>
+            </div>
+            <div class="core" style="transform:translateZ(0)"></div>
+            <svg class="absolute inset-0 pointer-events-none" viewBox="0 0 320 320" fill="none" style="transform:translateZ(170px)" aria-hidden="true">
+              <g stroke="#facc15" stroke-width="1.4" stroke-linecap="round" opacity=".85">
+                <path class="arc" d="M60 120 Q160 20 250 90"/><path class="arc" d="M250 90 Q300 170 240 240"/>
+                <path class="arc" d="M240 240 Q150 310 80 230"/><path class="arc" d="M80 230 Q20 170 60 120"/>
+              </g>
+            </svg>
+          </div>
+          <div class="absolute inset-x-0 -bottom-2 flex flex-wrap justify-center gap-x-3 text-[10px] font-bold tracking-widest text-gold-300/90">
+            <span>AMERICAS</span><span>EUROPE</span><span>AFRICA</span><span>MIDDLE EAST</span><span>ASIA-PACIFIC</span><span>OCEANIA</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PARTNERS -->
+<section class="py-16 bg-white dark:bg-navy-600 border-y border-slate-200 dark:border-gold-500/20">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 rv">
+    <div class="text-center mb-8 eyebrow w-full"><span class="text-xs font-bold text-slate-600 dark:text-slate-300 tracking-[0.2em]">GLOBAL BANKING NETWORK · 50+ INSTITUTIONS · 180+ COUNTRIES</span></div>
+    <div class="flex flex-wrap items-center justify-center gap-4 md:gap-6" x-data>
+      <template x-for="p in [['Maybank',2014],['HSBC',2012],['DBS',2015],['BSN',2018],['Citi',2013],['J.P. Morgan',2016],['Standard Chartered',2014]]">
+        <span class="flip" tabindex="0"><span class="partner-badge text-base"><i class="fas fa-university text-gold-500"></i><b x-text="p[0]" class="font-semibold"></b></span><span class="partner-badge text-base" x-text="'Partner since '+p[1]"></span></span>
+      </template>
+    </div>
+    <div class="grid grid-cols-3 gap-4 max-w-3xl mx-auto mt-12 text-center">
+      <div><div class="text-3xl sm:text-5xl font-extrabold tracking-tight text-navy-700 dark:text-white"><span data-count="180">0</span>+</div><div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">Countries served</div></div>
+      <div><div class="text-3xl sm:text-5xl font-extrabold tracking-tight text-navy-700 dark:text-white"><span data-count="50">0</span>+</div><div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">Partner institutions</div></div>
+      <div><div class="text-3xl sm:text-5xl font-extrabold tracking-tight text-navy-700 dark:text-white">$<span data-count="48">0</span>B</div><div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">Assets under management</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WORLD MAP -->
+<section id="network" class="py-24 lg:py-32 bg-slate-50 dark:bg-navy-600" x-data="{r:4,d:[
+ ['Americas','Citi · J.P. Morgan','North, Central and South America'],
+ ['Europe','HSBC · Standard Chartered','SEPA and SWIFT settlement'],
+ ['Africa','Standard Chartered','Trade and remittance corridors'],
+ ['Middle East','HSBC · Standard Chartered','Islamic banking and treasury'],
+ ['Asia-Pacific','Maybank · DBS · HSBC · BSN','Our largest partner cluster'],
+ ['Oceania','DBS · HSBC','Pacific and Australasia']]}">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12 rv">
+      <div class="eyebrow"><span class="inline-flex items-center px-4 py-2 bg-gold-100 dark:bg-navy-700 text-gold-700 dark:text-gold-300 rounded-full text-sm font-semibold"><i class="fas fa-map-marked-alt mr-2"></i> Global Hubs</span></div>
+      <h2 class="text-3xl sm:text-5xl mt-5">Six regions. One network.</h2>
+      <p class="text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto mt-3">Hover or tap a region to see the partner banks behind it.</p>
+    </div>
+    <div class="grid lg:grid-cols-3 gap-6 items-center rv">
+      <div class="glass p-4 lg:col-span-2" data-tilt>
+        <svg viewBox="0 0 800 400" class="w-full h-auto" role="img" aria-label="Interactive world map of Falcon Bridge hubs">
+          <g>
+            <path class="land" :class="r==0&&'hot'" @mouseenter="r=0" @click="r=0" d="M90 70L200 50L260 90L240 150L200 190L160 200L120 150Z"/>
+            <path class="land" :class="r==0&&'hot'" @mouseenter="r=0" @click="r=0" d="M200 220L260 215L280 280L240 360L215 330Z"/>
+            <path class="land" :class="r==1&&'hot'" @mouseenter="r=1" @click="r=1" d="M370 80L440 70L460 110L420 135L375 125Z"/>
+            <path class="land" :class="r==2&&'hot'" @mouseenter="r=2" @click="r=2" d="M380 150L450 145L480 220L440 310L400 280L370 200Z"/>
+            <path class="land" :class="r==3&&'hot'" @mouseenter="r=3" @click="r=3" d="M470 130L530 125L545 175L495 185Z"/>
+            <path class="land" :class="r==4&&'hot'" @mouseenter="r=4" @click="r=4" d="M550 70L650 60L710 120L650 190L580 185L552 130Z"/>
+            <path class="land" :class="r==5&&'hot'" @mouseenter="r=5" @click="r=5" d="M640 270L730 265L745 320L670 335Z"/>
+          </g>
+          <circle class="hub" cx="170" cy="120" r="6"/><circle class="hub" cx="245" cy="280" r="5"/><circle class="hub" cx="410" cy="105" r="6"/>
+          <circle class="hub" cx="425" cy="225" r="5"/><circle class="hub" cx="508" cy="157" r="6"/><circle class="hub" cx="620" cy="125" r="7"/><circle class="hub" cx="700" cy="300" r="5"/>
+        </svg>
+      </div>
+      <div class="glass p-6" data-tilt aria-live="polite">
+        <div class="text-gold-600 dark:text-gold-400 text-sm font-bold tracking-wider" x-text="'REGION'"></div>
+        <h3 class="text-3xl mt-1" x-text="d[r][0]"></h3>
+        <p class="text-slate-600 dark:text-slate-300 mt-2 text-sm" x-text="d[r][2]"></p>
+        <div class="mt-5 text-xs font-semibold text-slate-500 dark:text-slate-400">Partner banks</div>
+        <div class="font-bold text-navy-700 dark:text-white" x-text="d[r][1]"></div>
+        <div class="flex flex-wrap gap-2 mt-5"><template x-for="(n,i) in d"><button @click="r=i" :class="r==i?'bg-gold-500 text-navy-700':'bg-slate-200 dark:bg-navy-700 text-slate-700 dark:text-slate-200'" class="text-xs px-3 py-1.5 rounded-full font-semibold transition" x-text="n[0]"></button></template></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="py-24 lg:py-32 section-alt">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 rv">
+      <div class="eyebrow"><span class="inline-flex items-center px-4 py-2 bg-gold-100 dark:bg-navy-700 text-gold-700 dark:text-gold-300 rounded-full text-sm font-semibold"><i class="fas fa-globe mr-2"></i> International Products</span></div>
+      <h2 class="text-3xl sm:text-5xl mt-5">Financial <span class="bg-gradient-to-r from-gold-500 to-gold-600 bg-clip-text text-transparent">Solutions</span> Worldwide</h2>
+      <p class="text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto mt-3">From personal banking to global corporate finance — Falcon Bridge serves clients across every continent.</p>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 rv" x-data="{p:[
+     ['user-circle','Personal Banking','Multi-currency accounts, global savings, and digital banking tailored for individuals across 180+ countries.'],
+     ['building','Business Banking','Corporate accounts, trade finance, and cross-border cash management for global enterprises.'],
+     ['chart-line','Wealth Management','Global investment advisory, offshore portfolio management, and private banking.'],
+     ['money-bill-transfer','Global Payments','Cross-border transfers, SWIFT, SEPA, real-time FX and instant settlement.'],
+     ['coins','FX &amp; Treasury','Institutional-grade foreign exchange, hedging tools, and treasury solutions.'],
+     ['mobile-alt','Digital Banking','Mobile app, global online payments, and biometric security for international clients.'],
+     ['hand-holding-usd','Islamic Banking','Shariah-compliant products — Mudharabah, Murabahah, Takaful — available globally.'],
+     ['umbrella-beach','Offshore Accounts','Privacy-focused offshore banking with multi-jurisdiction compliance.'],
+     ['shield-halved','Sovereign Custody','Asset custody, gold reserves, and institutional wealth protection.']]}">
+      <template x-for="c in p">
+        <div class="glass p-7" data-tilt>
+          <div class="w-12 h-12 bg-gold-100 dark:bg-navy-700 border border-gold-300/60 dark:border-gold-500/30 rounded-xl flex items-center justify-center mb-4 dark:shadow-[0_0_24px_rgba(247,159,26,.25)]"><i class="fas text-xl text-gold-600 dark:text-gold-400" :class="'fa-'+c[0]"></i></div>
+          <h3 class="text-lg" x-html="c[1]"></h3>
+          <p class="text-slate-600 dark:text-slate-300 text-sm mt-1" x-html="c[2]"></p>
+        </div>
+      </template>
+    </div>
+  </div>
+</section>
+
+<!-- SOVEREIGN STANDARD -->
+<section class="py-24 bg-gradient-to-br from-navy to-navy-700 text-white">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center rv">
+    <div class="inline-flex items-center gap-3 bg-white/10 backdrop-blur-sm border border-gold-500/30 px-6 py-2 rounded-full mb-8"><i class="fas fa-crown text-gold-400 text-xl"></i><span class="text-sm font-semibold tracking-wider">SOVEREIGN STANDARD · GLOBAL TRUST</span></div>
+    <div class="flex flex-col md:flex-row items-center justify-center gap-10">
+      <div class="bg-white/5 backdrop-blur-sm border border-gold-500/40 rounded-3xl p-8 max-w-xs shadow-[0_0_40px_rgba(247,159,26,.15),inset_0_1px_0_rgba(255,255,255,.1)]" data-tilt style="position:relative">
+        <i class="fas fa-globe text-6xl text-gold-400 mb-3"></i>
+        <h3 class="text-2xl font-extrabold text-white">Banking Without Borders</h3>
+        <p class="text-slate-300 text-sm mt-2">Connecting sovereign-grade standards with world-class global financial infrastructure.</p>
+      </div>
+      <div class="text-left max-w-md">
+        <p class="text-lg leading-relaxed">Falcon Bridge upholds the values of the <span class="text-gold-300 font-semibold">global banking community</span>: integrity, transparency, and cross-border cooperation. We work hand-in-hand with <span class="text-gold-300 font-semibold">Maybank, HSBC, DBS, Citi, J.P. Morgan, Standard Chartered</span> and other partners to realise a prosperous global economy.</p>
+        <div class="mt-6 flex flex-wrap gap-3 justify-center md:justify-start">
+          <span class="bg-white/10 border border-white/10 px-4 py-2 rounded-full text-sm"><i class="fas fa-check-circle text-gold-400 mr-1"></i> Basel III Compliant</span>
+          <span class="bg-white/10 border border-white/10 px-4 py-2 rounded-full text-sm"><i class="fas fa-check-circle text-gold-400 mr-1"></i> ISO 20022 Ready</span>
+          <span class="bg-white/10 border border-white/10 px-4 py-2 rounded-full text-sm"><i class="fas fa-check-circle text-gold-400 mr-1"></i> FDIC &amp; PCI-DSS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="py-24 lg:py-32 bg-white dark:bg-navy-600">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 rv">
+      <div class="eyebrow"><span class="inline-flex items-center px-4 py-2 bg-gold-100 dark:bg-navy-700 text-gold-700 dark:text-gold-300 rounded-full text-sm font-semibold"><i class="fas fa-comments mr-2"></i> Global Client Voices</span></div>
+      <h2 class="text-3xl sm:text-5xl mt-5">Trusted <span class="bg-gradient-to-r from-gold-500 to-gold-600 bg-clip-text text-transparent">Worldwide</span></h2>
+    </div>
+    <div class="grid sm:grid-cols-3 gap-6 rv" x-data="{t:[
+     ['Ahmad F.','Educator · Malaysia','Falcon Bridge connects me to global opportunities while keeping local values. Truly world-class.'],
+     ['Sarah L.','Entrepreneur · Singapore','Cross-border payments that used to take days now settle in hours. Falcon Bridge\u2019s global network is outstanding.'],
+     ['Raj K.','Investor · UAE','Their wealth management team is world-class. I trust them with multi-jurisdiction portfolios.']]}">
+      <template x-for="q in t">
+        <div class="glass p-7" data-tilt>
+          <div class="flex items-center gap-3 mb-3"><i class="fas fa-user-circle text-3xl text-gold-500"></i><div><div class="font-bold text-navy-700 dark:text-white" x-text="q[0]"></div><div class="text-xs text-slate-600 dark:text-slate-400" x-text="q[1]"></div></div></div>
+          <p class="text-slate-700 dark:text-slate-300 italic text-sm" x-text="'“'+q[2]+'”'"></p>
+        </div>
+      </template>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="py-24 bg-gradient-to-r from-gold-500 to-gold-600 text-white">
+  <div class="max-w-4xl mx-auto px-4 text-center rv">
+    <div class="inline-flex items-center px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full mb-5"><i class="fas fa-globe mr-2"></i> Start Global Banking Today</div>
+    <h2 class="text-3xl sm:text-5xl mb-3 !text-white">Open Your <span class="text-navy-700">Global</span> Account</h2>
+    <p class="text-lg text-gold-50 mb-8 max-w-xl mx-auto">Join Falcon Bridge and experience borderless banking with integrity. Trusted by clients in 180+ countries.</p>
+    <div class="flex flex-wrap justify-center gap-4">
+      <a href="register.html" class="inline-flex items-center px-10 py-4 bg-navy hover:bg-navy-600 text-white font-bold rounded-xl shadow-[0_4px_0_#000,0_16px_30px_rgba(0,0,0,.3)] active:translate-y-[3px] transition btn-shine"><i class="fas fa-user-plus mr-3"></i>Register Now</a>
+      <a href="login.html" class="inline-flex items-center px-10 py-4 bg-white/20 backdrop-blur-sm hover:bg-white/30 border border-white/40 rounded-xl font-bold transition-all"><i class="fas fa-sign-in-alt mr-3"></i>Login</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-navy text-white pt-14 pb-6 border-t-4 border-gold-500">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid md:grid-cols-4 gap-8 mb-10">
+      <div>
+        <div class="flex items-center gap-3 mb-4"><div class="coat-badge rounded-full w-12 h-12 flex items-center justify-center text-2xl"><i class="fas fa-globe"></i></div><div><h2 class="logo-text text-xl text-white">FALCON BRIDGE</h2><p class="text-xs text-slate-400">International Banking</p></div></div>
+        <p class="text-slate-400 text-sm">In partnership with Maybank, HSBC, DBS, Citi, J.P. Morgan and other leading global institutions.</p>
+      </div>
+      <div><h4 class="font-bold text-gold-300 mb-4">Quick Links</h4><ul class="space-y-2 text-sm text-slate-300"><li><a href="#" class="hover:text-gold-300 transition">Home</a></li><li><a href="#" class="hover:text-gold-300 transition">About</a></li><li><a href="#" class="hover:text-gold-300 transition">Products</a></li><li><a href="#" class="hover:text-gold-300 transition">Contact</a></li></ul></div>
+      <div><h4 class="font-bold text-gold-300 mb-4">Products</h4><ul class="space-y-2 text-sm text-slate-300"><li><a href="#" class="hover:text-gold-300 transition">Personal</a></li><li><a href="#" class="hover:text-gold-300 transition">Business</a></li><li><a href="#" class="hover:text-gold-300 transition">Global Payments</a></li><li><a href="#" class="hover:text-gold-300 transition">Wealth</a></li></ul></div>
+      <div><h4 class="font-bold text-gold-300 mb-4">Contact</h4><ul class="space-y-2 text-sm text-slate-300"></i>malaysiagovernmentfalconbridge@gmail.com</li></ul></div>
+    </div>
+    <div class="border-t border-slate-700 pt-6 text-center text-sm text-slate-400"><p>© 2025 Falcon Bridge International. Sovereign-grade banking, worldwide.</p><p class="mt-1 text-xs">Integrity · Progress · Global Reach</p></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const pre = document.getElementById('preloader');
+  addEventListener('load', () => { pre.style.opacity = '0'; setTimeout(() => pre.style.display = 'none', 600); });
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hover = matchMedia('(hover: hover)').matches;
+
+  // Scroll reveal + count-up
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in'); io.unobserve(e.target);
+    e.target.querySelectorAll('[data-count]').forEach(count);
+  }), { threshold: .15 });
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+  function count(el) {
+    const end = +el.dataset.count;
+    if (reduce) { el.textContent = end; return; }
+    const t0 = performance.now(), dur = 1600;
+    (function tick(t) {
+      const p = Math.min((t - t0) / dur, 1);
+      el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
+
+  if (reduce || !hover) return;
+
+  // Card tilt + moving specular highlight (max 8°)
+  document.addEventListener('pointermove', e => {
+    const el = e.target.closest && e.target.closest('[data-tilt]');
+    document.querySelectorAll('[data-tilt].on').forEach(o => { if (o !== el) reset(o); });
+    if (!el) return;
+    const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    el.classList.add('on');
+    el.style.setProperty('--ry', ((x - .5) * 16) + 'deg');
+    el.style.setProperty('--rx', ((.5 - y) * 16) + 'deg');
+    el.style.setProperty('--mx', (x * 100) + '%');
+    el.style.setProperty('--my', (y * 100) + '%');
+  });
+  document.addEventListener('pointerleave', () => document.querySelectorAll('[data-tilt].on').forEach(reset), true);
+  function reset(el) { el.classList.remove('on'); el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); }
+
+  // Globe mouse parallax (≤8°)
+  const scene = document.getElementById('scene'), tilt = document.getElementById('tilt');
+  scene.addEventListener('pointermove', e => {
+    const r = scene.getBoundingClientRect();
+    tilt.style.setProperty('--gy', (((e.clientX - r.left) / r.width - .5) * 16) + 'deg');
+    tilt.style.setProperty('--gx', (-14 - ((e.clientY - r.top) / r.height - .5) * 16) + 'deg');
+  });
+  scene.addEventListener('pointerleave', () => { tilt.style.setProperty('--gy', '0deg'); tilt.style.setProperty('--gx', '-14deg'); });
+})();
+</script>
+
+<div class="gtranslate_wrapper"></div>
+<script>window.gtranslateSettings = { "default_language": "en", "detect_browser_language": true, "wrapper_selector": ".gtranslate_wrapper", "flag_size": 16, "switcher_open_direction": "top", "alt_flags": { "en": "usa" } }</script>
+<script src="https://cdn.gtranslate.net/widgets/latest/dwf.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5">
+    <title>Admin Panel · Falcon Bridge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 10% 20%, #0b1120, #0a0f1c);
+            min-height: 100vh;
+            color: #f1f5f9;
+            padding: 1rem;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .btn-glow { transition: all 0.2s ease; }
+        .btn-glow:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(59, 130, 246, 0.25); }
+        .stat-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: all 0.2s ease;
+        }
+        .stat-card:hover { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.1); transform: translateY(-3px); }
+        .user-row { transition: all 0.15s ease; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .user-row:last-child { border-bottom: none; }
+        .user-row:hover { background: rgba(255,255,255,0.02); }
+        .badge {
+            font-size: 0.7rem;
+            font-weight: 500;
+            padding: 0.2rem 0.7rem;
+            border-radius: 100px;
+            letter-spacing: 0.01em;
+        }
+        .badge-active { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .badge-frozen { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+        .badge-24h { background: rgba(234, 179, 8, 0.15); color: #fbbf24; }
+        .modal-bg { background: rgba(0,0,0,0.7); backdrop-filter: blur(6px); }
+        .modal-paper { background: #131b2e; border: 1px solid rgba(255,255,255,0.06); box-shadow: 0 24px 70px rgba(0,0,0,0.7); }
+        .input-dark {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            color: #f1f5f9;
+            transition: all 0.2s;
+        }
+        .input-dark:focus { border-color: #3b82f6; outline: none; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); background: rgba(255,255,255,0.06); }
+        .input-dark::placeholder { color: #94a3b8; }
+        .action-icon {
+            width: 2rem;
+            height: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            transition: all 0.15s;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid transparent;
+        }
+        .action-icon:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.08); }
+        .pagination-btn {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            transition: all 0.15s;
+            color: #cbd5e1;
+        }
+        .pagination-btn:hover:not(:disabled) { background: rgba(59, 130, 246, 0.12); border-color: #3b82f6; color: white; }
+        .pagination-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .grid-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; }
+        .flex-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        @media (max-width: 640px) {
+            .grid-stats { grid-template-columns: repeat(2, 1fr); }
+            .flex-actions { gap: 0.35rem; }
+            .user-row { flex-direction: column; align-items: stretch; padding: 1rem 0; }
+        }
+        @media (max-width: 480px) { .grid-stats { grid-template-columns: 1fr 1fr; } .stat-card { padding: 0.75rem; } }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #2d3a5e; border-radius: 10px; }
+        .toast {
+            background: #1e293b;
+            border-left: 4px solid #3b82f6;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+        }
+        .toast-error { border-left-color: #ef4444; }
+        .toast-success { border-left-color: #10b981; }
+        .toast-warning { border-left-color: #f59e0b; }
+        .fade-in { animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+        .receipt-container {
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 35px 30px;
+            background: #ffffff;
+            color: #1a1a2e;
+            border-radius: 16px;
+            font-family: 'Outfit', sans-serif;
+        }
+        .receipt-header { text-align: center; border-bottom: 2px dashed #e0e0e0; padding-bottom: 20px; margin-bottom: 18px; }
+        .receipt-header h2 { font-size: 26px; font-weight: 800; color: #0f3b6a; letter-spacing: 1px; }
+        .receipt-header h2 span { color: #f79f1a; }
+        .receipt-header p { color: #888; font-size: 12px; font-weight: 500; margin-top: 2px; letter-spacing: 2px; text-transform: uppercase; }
+        .receipt-shield { display: inline-flex; align-items: center; gap: 6px; background: #f0fdf4; color: #059669; padding: 4px 14px; border-radius: 20px; font-size: 11px; font-weight: 600; margin-top: 8px; }
+        .receipt-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #f0f0f0; }
+        .receipt-row:last-child { border-bottom: none; }
+        .receipt-label { color: #666; font-size: 13px; font-weight: 500; }
+        .receipt-value { font-weight: 600; font-size: 13px; text-align: right; word-break: break-word; }
+        .receipt-amount { font-size: 30px; font-weight: 800; color: #10b981; text-align: center; padding: 16px 0; }
+        .receipt-footer { text-align: center; padding-top: 18px; border-top: 2px dashed #e0e0e0; margin-top: 18px; font-size: 11px; color: #888; }
+        .receipt-footer .motto { color: #0f3b6a; font-weight: 600; font-size: 10px; letter-spacing: 1px; margin-top: 4px; }
+        .receipt-watermark { position: relative; overflow: hidden; }
+        .receipt-watermark::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 120px;
+            color: rgba(16, 185, 129, 0.04);
+            font-weight: 700;
+            pointer-events: none;
+        }
+        .btn-orange {
+            background: linear-gradient(135deg, #f79f1a, #d9820f);
+            color: #0b1a33;
+            font-weight: 700;
+            transition: all 0.25s ease;
+            border: none;
+            cursor: pointer;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+        }
+        .btn-orange:hover { transform: translateY(-2px); box-shadow: 0 12px 28px -8px #f79f1a60; }
+        .btn-primary {
+            background: linear-gradient(135deg, #0f3b6a, #f79f1a);
+            transition: all 0.25s ease;
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 28px -8px #f79f1a60; }
+        .input-field {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .input-field:focus { border-color: #f79f1a; box-shadow: 0 0 0 3px rgba(247,159,26,0.1); }
+        .input-field::placeholder { color: rgba(255,255,255,0.3); }
+        .input-field:disabled { opacity: 0.6; cursor: not-allowed; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .flex-center { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px); padding: 12px 28px; border-radius: 12px; font-size: 14px; font-weight: 600; z-index: 9999; opacity: 0; transition: all 0.4s cubic-bezier(0.34,1.56,.64,1); pointer-events: none; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: all; }
+        .toast.success { background: #10b981; color: white; }
+        .toast.error { background: #ef4444; color: white; }
+        .toast.info { background: #0f3b6a; color: white; }
+        .debug-box {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-top: 12px;
+            font-size: 12px;
+            color: #94a3b8;
+            font-family: 'Courier New', monospace;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .debug-box .error-text { color: #f87171; }
+        .debug-box .success-text { color: #34d399; }
+        .debug-box .warning-text { color: #fbbf24; }
+        .debug-box .info-text { color: #60a5fa; }
+        .demo-data-banner {
+            background: rgba(251, 191, 36, 0.1);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .demo-data-banner .label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #fbbf24;
+        }
+        .demo-data-banner .message {
+            font-size: 12px;
+            color: #94a3b8;
+            flex: 1;
+        }
+        .demo-data-banner button {
+            background: rgba(251, 191, 36, 0.15);
+            border: none;
+            color: #fbbf24;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .demo-data-banner button:hover {
+            background: rgba(251, 191, 36, 0.25);
+        }
+    </style>
+</head>
+<body>
+<div class="max-w-7xl mx-auto px-2 sm:px-4">
+    <!-- header -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 py-4 mb-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-blue-500 to-emerald-400 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/20">
+                <i class="fas fa-shield-halved text-white text-lg md:text-xl"></i>
+            </div>
+            <div>
+                <h1 class="text-xl md:text-2xl font-bold tracking-tight bg-gradient-to-r from-blue-300 to-emerald-300 text-transparent bg-clip-text">Admin Dashboard</h1>
+                <p class="text-xs text-slate-400 hidden sm:block">Falcon Bridge · secure user management + receipt generator</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-slate-400"><i class="fas fa-circle text-emerald-400 text-[8px]"></i><span>live</span><span class="hidden sm:inline mx-1">·</span><span class="hidden sm:inline" id="liveTime"></span></div>
+    </div>
+
+    <!-- stats -->
+    <div class="grid-stats mb-5">
+        <div class="stat-card glass-card rounded-2xl p-4 text-center"><div class="text-2xl font-bold text-white" id="totalUsers">0</div><div class="text-xs text-slate-400 flex items-center justify-center gap-1"><i class="fas fa-users text-blue-400"></i> Total users</div></div>
+        <div class="stat-card glass-card rounded-2xl p-4 text-center"><div class="text-2xl font-bold text-white" id="totalBalance">$0</div><div class="text-xs text-slate-400 flex items-center justify-center gap-1"><i class="fas fa-coins text-emerald-400"></i> Total balance</div></div>
+        <div class="stat-card glass-card rounded-2xl p-4 text-center"><div class="text-2xl font-bold text-white" id="activeUsers">0</div><div class="text-xs text-slate-400 flex items-center justify-center gap-1"><i class="fas fa-circle text-emerald-400 text-[8px]"></i> Active today</div></div>
+        <div class="stat-card glass-card rounded-2xl p-4 text-center"><div class="text-2xl font-bold text-white" id="frozenUsers">0</div><div class="text-xs text-slate-400 flex items-center justify-center gap-1"><i class="fas fa-lock text-rose-400"></i> Frozen</div></div>
+    </div>
+
+    <!-- quick actions -->
+    <div class="glass-card rounded-2xl p-4 mb-5">
+        <div class="flex items-center gap-2 mb-3"><i class="fas fa-bolt text-amber-400 text-sm"></i><span class="font-semibold text-sm text-slate-200">Quick actions</span></div>
+        <div class="flex flex-wrap gap-2">
+            <button onclick="showAddFundsModal()" class="btn-glow px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/5 flex items-center gap-1.5"><i class="fas fa-plus text-emerald-400"></i> Add funds</button>
+            <button onclick="showSetBalanceModal()" class="btn-glow px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/5 flex items-center gap-1.5"><i class="fas fa-pen text-blue-400"></i> Set balance</button>
+            <button onclick="showFreezeAccountModal()" class="btn-glow px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/5 flex items-center gap-1.5"><i class="fas fa-lock text-rose-400"></i> Freeze</button>
+            <button onclick="showUnfreezeAccountModal()" class="btn-glow px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/5 flex items-center gap-1.5"><i class="fas fa-unlock text-emerald-400"></i> Unfreeze</button>
+            <button onclick="loadAllUsers()" class="btn-glow px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/5 flex items-center gap-1.5"><i class="fas fa-rotate text-slate-400"></i> Refresh</button>
+            <button onclick="exportUserData()" class="btn-glow px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/5 flex items-center gap-1.5"><i class="fas fa-download text-sky-400"></i> Export CSV</button>
+        </div>
+    </div>
+
+    <!-- user management -->
+    <div class="glass-card rounded-2xl p-4 mb-6">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
+            <div><h2 class="text-base font-semibold flex items-center gap-2"><i class="fas fa-user-gear text-blue-400"></i> Users</h2><p class="text-xs text-slate-400">Manage accounts &amp; settings</p></div>
+            <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                <div class="relative w-full sm:w-52"><i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i><input id="searchUsers" type="text" placeholder="Search by name, email, account..." onkeyup="filterUsers()" class="input-dark w-full rounded-xl pl-8 pr-3 py-1.5 text-sm"></div>
+            </div>
+        </div>
+        
+        <!-- Demo Data Banner -->
+        <div id="demoBanner" class="demo-data-banner hidden">
+            <span class="label"><i class="fas fa-info-circle"></i> Demo Mode</span>
+            <span class="message">Using sample data because Supabase connection failed. Click below to retry.</span>
+            <button onclick="loadAllUsers()"><i class="fas fa-redo"></i> Retry</button>
+        </div>
+        
+        <div id="usersList" class="divide-y divide-white/5">
+            <div class="py-12 text-center text-slate-400 text-sm">
+                <i class="fas fa-spinner fa-spin text-blue-400 text-xl block mb-3"></i>
+                Loading users from Supabase...
+            </div>
+        </div>
+        <div id="paginationControls" class="flex flex-wrap items-center justify-between gap-2 pt-4 mt-2 border-t border-white/5 hidden"><div class="text-xs text-slate-400"><span id="pageStart">0</span>–<span id="pageEnd">0</span> of <span id="totalCount">0</span></div><div class="flex gap-1"><button onclick="previousPage()" id="prevPage" class="pagination-btn text-xs">← Prev</button><button onclick="nextPage()" id="nextPage" class="pagination-btn text-xs">Next →</button></div></div>
+        
+        <!-- Debug info -->
+        <div id="debugContainer" class="debug-box">
+            <div id="debugContent"><span class="info-text">⏳ Initializing connection to Supabase...</span></div>
+        </div>
+    </div>
+
+    <!-- RECEIPT GENERATOR SECTION -->
+    <div class="glass-card rounded-2xl p-4 md:p-6 mt-2">
+        <h3 class="text-lg font-bold mb-4 flex items-center gap-2 text-white"><i class="fas fa-receipt text-[#f79f1a]"></i> Receipt Generator</h3>
+        <div class="grid md:grid-cols-2 gap-6">
+            <div>
+                <div class="space-y-3">
+                    <div><label class="text-xs uppercase text-slate-400 font-semibold"><i class="fas fa-user mr-1"></i> Sender</label><input class="input-field" id="senderName" value="Falcon Bridge HQ" disabled></div>
+                    <div><label class="text-xs uppercase text-slate-400 font-semibold"><i class="fas fa-user mr-1"></i> Recipient <span class="text-red-400">*</span></label><input class="input-field" id="recipientName" placeholder="e.g. John Doe"></div>
+                    <div><label class="text-xs uppercase text-slate-400 font-semibold"><i class="fas fa-hashtag mr-1"></i> Account</label><input class="input-field" id="recipientAccount" placeholder="e.g. ACC-1234567890"></div>
+                    <div class="grid-2">
+                        <div><label class="text-xs uppercase text-slate-400 font-semibold"><i class="fas fa-flag mr-1"></i> Country</label><select class="input-field" id="recipientCountry" onchange="updateCurrency()"><option value="Malaysia">🇲🇾 Malaysia</option><option value="Singapore">🇸🇬 Singapore</option><option value="United States">🇺🇸 United States</option><option value="United Kingdom">🇬🇧 UK</option><option value="Japan">🇯🇵 Japan</option><option value="China">🇨🇳 China</option><option value="Indonesia">🇮🇩 Indonesia</option><option value="Thailand">🇹🇭 Thailand</option><option value="Vietnam">🇻🇳 Vietnam</option><option value="Philippines">🇵🇭 Philippines</option><option value="India">🇮🇳 India</option><option value="South Korea">🇰🇷 Korea</option><option value="Australia">🇦🇺 Australia</option><option value="Canada">🇨🇦 Canada</option><option value="Germany">🇩🇪 Germany</option><option value="France">🇫🇷 France</option><option value="Morocco">🇲🇦 Morocco</option><option value="Brunei">🇧🇳 Brunei</option></select></div>
+                        <div><label class="text-xs uppercase text-slate-400 font-semibold"><i class="fas fa-coins mr-1"></i> Currency</label><select class="input-field" id="currencyCode"><option value="MYR">MYR - Ringgit</option><option value="USD">USD - Dollar</option><option value="SGD">SGD - Dollar</option><option value="EUR">EUR - Euro</option><option value="GBP">GBP - Pound</option><option value="JPY">JPY - Yen</option><option value="CNY">CNY - Yuan</option><option value="IDR">IDR - Rupiah</option><option value="THB">THB - Baht</option><option value="VND">VND - Dong</option><option value="PHP">PHP - Peso</option><option value="INR">INR - Rupee</option><option value="KRW">KRW - Won</option><option value="TWD">TWD - Dollar</option><option value="HKD">HKD - Dollar</option><option value="AUD">AUD - Dollar</option><option value="CAD">CAD - Dollar</option><option value="MAD">MAD - Dirham</option><option value="BND">BND - Dollar</option></select></div>
+                    </div>
+                    <div><label class="text-xs uppercase text-slate-400 font-semibold"><i class="fas fa-money-bill mr-1"></i> Amount <span class="text-red-400">*</span></label><input class="input-field" id="amount" type="number" placeholder="0.00" step="0.01"></div>
+                    <div><label class="text-xs uppercase text-slate-400 font-semibold"><i class="fas fa-tag mr-1"></i> Description</label><input class="input-field" id="description" placeholder="e.g. Fund Transfer"></div>
+                    <div><label class="text-xs uppercase text-slate-400 font-semibold"><i class="fas fa-hashtag mr-1"></i> Reference</label><input class="input-field" id="reference" placeholder="e.g. REF-2024-001"></div>
+                </div>
+                <div class="flex-center mt-5">
+                    <button class="btn-orange text-sm px-4 py-2" onclick="previewReceipt()"><i class="fas fa-eye"></i> Preview</button>
+                    <button class="btn-primary text-sm px-4 py-2" onclick="downloadPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
+                    <button class="btn-primary text-sm px-4 py-2" style="background:linear-gradient(135deg,#10b981,#059669);" onclick="downloadPNG()"><i class="fas fa-image"></i> PNG</button>
+                </div>
+            </div>
+            <div>
+                <div id="receiptPreviewContainer">
+                    <div class="receipt-container receipt-watermark" id="receiptContent">
+                        <div class="receipt-header"><h2>FALCON <span>BRIDGE</span></h2><p>Official Transaction Receipt</p><div class="receipt-shield"><i class="fas fa-shield-alt"></i> Verified & Secure</div></div>
+                        <div style="text-align:center;margin-bottom:12px;"><span style="background:#fef3c7;color:#92400e;padding:2px 16px;border-radius:20px;font-size:11px;font-weight:600;">TXN-2024-001</span></div>
+                        <div class="receipt-row"><span class="receipt-label">Reference</span><span class="receipt-value" id="previewRef">REF-2024-001</span></div>
+                        <div class="receipt-row"><span class="receipt-label">Sender</span><span class="receipt-value" id="previewSender">Falcon Bridge HQ</span></div>
+                        <div class="receipt-row"><span class="receipt-label">Recipient</span><span class="receipt-value" id="previewRecipient">John Doe</span></div>
+                        <div class="receipt-row"><span class="receipt-label">Country</span><span class="receipt-value" id="previewCountry">Malaysia</span></div>
+                        <div class="receipt-row"><span class="receipt-label">Currency</span><span class="receipt-value" id="previewCurrency">MYR (RM)</span></div>
+                        <div class="receipt-row"><span class="receipt-label">Description</span><span class="receipt-value" id="previewDescription">Fund Transfer</span></div>
+                        <div class="receipt-amount" id="previewAmount">RM 0.00</div>
+                        <div style="display:flex;justify-content:center;gap:16px;padding:8px 0;border-bottom:1px solid #e0e0e0;"><span style="display:flex;align-items:center;gap:4px;font-size:11px;color:#059669;"><i class="fas fa-check-circle"></i> Completed</span><span style="display:flex;align-items:center;gap:4px;font-size:11px;color:#059669;"><i class="fas fa-lock"></i> Secured</span></div>
+                        <div class="receipt-footer"><p>This is a system-generated receipt. For inquiries, contact support@falconbridge.bank</p><div class="motto">Bersekutu Bertambah Mutu · Rukun Negara</div><div style="margin-top:6px;display:flex;justify-content:center;gap:12px;font-size:9px;color:#94a3b8;"><span>Falcon Bridge Bank</span><span>•</span><span id="previewYear">2024</span></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+<div id="addFundsModal" class="fixed inset-0 modal-bg hidden items-center justify-center z-50 p-3"><div class="modal-paper rounded-3xl p-5 max-w-md w-full fade-in"><div class="text-center mb-4"><div class="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center mx-auto"><i class="fas fa-plus text-emerald-400 text-xl"></i></div><h3 class="font-semibold mt-2">Add funds</h3><p class="text-xs text-slate-400">Increase user balance</p></div><div class="space-y-3"><input id="adminAccount" placeholder="Account number" class="input-dark w-full rounded-xl px-4 py-2.5 text-sm"><input id="adminAmount" type="number" step="0.01" placeholder="Amount" class="input-dark w-full rounded-xl px-4 py-2.5 text-sm"></div><div class="flex gap-3 mt-5"><button onclick="closeModal('addFundsModal')" class="flex-1 py-2.5 rounded-xl text-sm bg-white/5 hover:bg-white/10">Cancel</button><button onclick="addFundsToUser()" class="flex-1 py-2.5 rounded-xl text-sm bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 font-medium">Add</button></div></div></div>
+<div id="setBalanceModal" class="fixed inset-0 modal-bg hidden items-center justify-center z-50 p-3"><div class="modal-paper rounded-3xl p-5 max-w-md w-full fade-in"><div class="text-center mb-4"><div class="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center mx-auto"><i class="fas fa-pen text-blue-400 text-xl"></i></div><h3 class="font-semibold mt-2">Set balance</h3><p class="text-xs text-slate-400">Exact new balance</p></div><div class="space-y-3"><input id="setBalanceAccount" placeholder="Account number" class="input-dark w-full rounded-xl px-4 py-2.5 text-sm"><input id="setBalanceAmount" type="number" step="0.01" placeholder="New balance" class="input-dark w-full rounded-xl px-4 py-2.5 text-sm"></div><div class="flex gap-3 mt-5"><button onclick="closeModal('setBalanceModal')" class="flex-1 py-2.5 rounded-xl text-sm bg-white/5 hover:bg-white/10">Cancel</button><button onclick="setUserBalance()" class="flex-1 py-2.5 rounded-xl text-sm bg-blue-500/20 text-blue-300 hover:bg-blue-500/30 font-medium">Set</button></div></div></div>
+<div id="freezeAccountModal" class="fixed inset-0 modal-bg hidden items-center justify-center z-50 p-3"><div class="modal-paper rounded-3xl p-5 max-w-md w-full fade-in"><div class="text-center mb-4"><div class="w-12 h-12 bg-rose-500/10 rounded-2xl flex items-center justify-center mx-auto"><i class="fas fa-lock text-rose-400 text-xl"></i></div><h3 class="font-semibold mt-2">Freeze account</h3><p class="text-xs text-slate-400">Temporarily lock access</p></div><div class="space-y-3"><input id="freezeAccount" placeholder="Account number" class="input-dark w-full rounded-xl px-4 py-2.5 text-sm"><select id="freezeReason" class="input-dark w-full rounded-xl px-4 py-2.5 text-sm"><option value="suspected_fraud">Suspected fraud</option><option value="security_concern">Security concern</option><option value="suspicious_transaction">Suspicious transaction</option><option value="account_verification">Verification required</option><option value="other">Other</option></select><div id="customReasonContainer" class="hidden"><input id="customFreezeReason" placeholder="Custom reason" class="input-dark w-full rounded-xl px-4 py-2.5 text-sm"></div></div><div class="flex gap-3 mt-5"><button onclick="closeModal('freezeAccountModal')" class="flex-1 py-2.5 rounded-xl text-sm bg-white/5 hover:bg-white/10">Cancel</button><button onclick="freezeUserAccount()" class="flex-1 py-2.5 rounded-xl text-sm bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 font-medium">Freeze</button></div></div></div>
+<div id="unfreezeAccountModal" class="fixed inset-0 modal-bg hidden items-center justify-center z-50 p-3"><div class="modal-paper rounded-3xl p-5 max-w-md w-full fade-in"><div class="text-center mb-4"><div class="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center mx-auto"><i class="fas fa-unlock text-emerald-400 text-xl"></i></div><h3 class="font-semibold mt-2">Unfreeze account</h3><p class="text-xs text-slate-400">Restore access</p></div><input id="unfreezeAccount" placeholder="Account number" class="input-dark w-full rounded-xl px-4 py-2.5 text-sm"><div class="flex gap-3 mt-5"><button onclick="closeModal('unfreezeAccountModal')" class="flex-1 py-2.5 rounded-xl text-sm bg-white/5 hover:bg-white/10">Cancel</button><button onclick="unfreezeUserAccount()" class="flex-1 py-2.5 rounded-xl text-sm bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 font-medium">Unfreeze</button></div></div></div>
+<div id="deleteModal" class="fixed inset-0 modal-bg hidden items-center justify-center z-50 p-3"><div class="modal-paper rounded-3xl p-5 max-w-md w-full fade-in"><div class="text-center mb-3"><div class="w-12 h-12 bg-rose-500/10 rounded-2xl flex items-center justify-center mx-auto"><i class="fas fa-trash-can text-rose-400 text-xl"></i></div><h3 class="font-semibold mt-2">Delete user?</h3><p class="text-xs text-slate-400">Permanent</p></div><div class="flex gap-3 mt-4"><button onclick="closeModal('deleteModal')" class="flex-1 py-2.5 rounded-xl text-sm bg-white/5 hover:bg-white/10">Cancel</button><button onclick="confirmDeleteUser()" class="flex-1 py-2.5 rounded-xl text-sm bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 font-medium">Delete</button></div></div></div>
+<div id="failSettingsModal" class="fixed inset-0 modal-bg hidden items-center justify-center z-50 p-3"><div class="modal-paper rounded-3xl p-5 max-w-md w-full fade-in"><div class="text-center mb-4"><div class="w-12 h-12 bg-purple-500/10 rounded-2xl flex items-center justify-center mx-auto"><i class="fas fa-sliders text-purple-400 text-xl"></i></div><h3 class="font-semibold mt-2">Fail settings</h3><p class="text-xs text-slate-400">User: <span id="failUserAccount" class="text-amber-300">---</span></p></div><div class="space-y-3"><input id="failPercentage" type="number" placeholder="Fail at % (10-95)" class="input-dark w-full rounded-xl px-4 py-2.5 text-sm"><textarea id="failMessage" rows="3" placeholder="Failure message to user..." class="input-dark w-full rounded-xl px-4 py-2.5 text-sm resize-none"></textarea><input type="hidden" id="failTargetAccount"></div><div class="flex gap-3 mt-4"><button onclick="closeModal('failSettingsModal')" class="flex-1 py-2.5 rounded-xl text-sm bg-white/5 hover:bg-white/10">Cancel</button><button onclick="saveFailSettings()" class="flex-1 py-2.5 rounded-xl text-sm bg-purple-500/20 text-purple-300 hover:bg-purple-500/30 font-medium">Save</button></div></div></div>
+<div id="transfer24hModal" class="fixed inset-0 modal-bg hidden items-center justify-center z-50 p-3"><div class="modal-paper rounded-3xl p-5 max-w-md w-full fade-in"><div class="text-center mb-4"><div class="w-12 h-12 bg-amber-500/10 rounded-2xl flex items-center justify-center mx-auto"><i class="fas fa-clock text-amber-400 text-xl"></i></div><h3 class="font-semibold mt-2">24‑hour transfer</h3><p class="text-xs text-slate-400">User: <span id="transfer24hUserAccount" class="text-amber-300">---</span></p></div><div class="flex items-center justify-between bg-white/5 rounded-xl px-4 py-3"><span class="text-sm">Status</span><span id="transfer24hStatus" class="text-sm font-medium text-rose-400">Disabled</span><button onclick="toggle24hTransfer()" id="toggle24hBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30">Enable</button></div><input type="hidden" id="transfer24hTargetAccount"><button onclick="closeModal('transfer24hModal')" class="w-full mt-4 py-2.5 rounded-xl text-sm bg-white/5 hover:bg-white/10">Close</button></div></div>
+
+<!-- toast -->
+<div id="notification" class="fixed top-4 right-4 toast rounded-xl px-4 py-3 max-w-xs w-full hidden z-50"><div class="flex items-center gap-3"><i id="notificationIcon" class="fas fa-circle-check text-emerald-400"></i><div><p id="notificationTitle" class="text-sm font-medium">Success</p><p id="notificationMessage" class="text-xs text-slate-300">Done</p></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+    // ===== CONFIG =====
+    const SUPABASE_URL = 'https://nwivtevbjpiahbqahhtc.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_6xwR-eI16cLx02w_7nO-RQ_SLMYunVE';
+    let supabaseClient;
+    let allUsers = [];
+    let currentPage = 1;
+    const pageSize = 20;
+    let totalUsersCount = 0;
+    let userToDelete = null;
+    let usingDemoData = false;
+
+    // ===== DEMO DATA =====
+    const DEMO_USERS = [
+        { id: 1, name: 'Ahmad Faizal', email: 'ahmad@email.com', account_number: 'ACC-001', balance: 12500.00, currency_symbol: 'RM', country: 'Malaysia', is_frozen: false, transfer_24h: false, created_at: new Date().toISOString(), phone: '+60123456789' },
+        { id: 2, name: 'Sarah Tan', email: 'sarah@email.com', account_number: 'ACC-002', balance: 8400.50, currency_symbol: 'RM', country: 'Malaysia', is_frozen: false, transfer_24h: true, created_at: new Date().toISOString(), phone: '+60123456788' },
+        { id: 3, name: 'Michael Wong', email: 'michael@email.com', account_number: 'ACC-003', balance: 3200.00, currency_symbol: 'RM', country: 'Singapore', is_frozen: true, transfer_24h: false, created_at: new Date().toISOString(), phone: '+60123456787' },
+        { id: 4, name: 'Nurul Huda', email: 'nurul@email.com', account_number: 'ACC-004', balance: 6700.25, currency_symbol: 'RM', country: 'Malaysia', is_frozen: false, transfer_24h: false, created_at: new Date().toISOString(), phone: '+60123456786' },
+        { id: 5, name: 'David Lim', email: 'david@email.com', account_number: 'ACC-005', balance: 15300.00, currency_symbol: 'RM', country: 'Malaysia', is_frozen: false, transfer_24h: true, created_at: new Date().toISOString(), phone: '+60123456785' },
+        { id: 6, name: 'Farah Izzati', email: 'farah@email.com', account_number: 'ACC-006', balance: 5200.75, currency_symbol: 'RM', country: 'Malaysia', is_frozen: false, transfer_24h: false, created_at: new Date().toISOString(), phone: '+60123456784' },
+        { id: 7, name: 'Tan Sri Ahmad', email: 'tansri@email.com', account_number: 'ACC-007', balance: 45600.00, currency_symbol: 'RM', country: 'Malaysia', is_frozen: false, transfer_24h: false, created_at: new Date().toISOString(), phone: '+60123456783' },
+        { id: 8, name: 'Jenny Chew', email: 'jenny@email.com', account_number: 'ACC-008', balance: 9800.00, currency_symbol: 'RM', country: 'Singapore', is_frozen: true, transfer_24h: true, created_at: new Date().toISOString(), phone: '+60123456782' },
+        { id: 9, name: 'Ravi Chandran', email: 'ravi@email.com', account_number: 'ACC-009', balance: 2100.00, currency_symbol: 'RM', country: 'Malaysia', is_frozen: false, transfer_24h: false, created_at: new Date().toISOString(), phone: '+60123456781' },
+        { id: 10, name: 'Lee Mei Ling', email: 'meiling@email.com', account_number: 'ACC-010', balance: 18300.00, currency_symbol: 'RM', country: 'Malaysia', is_frozen: false, transfer_24h: false, created_at: new Date().toISOString(), phone: '+60123456780' },
+        { id: 11, name: 'Hassan Ali', email: 'hassan@email.com', account_number: 'ACC-011', balance: 7600.00, currency_symbol: 'RM', country: 'Malaysia', is_frozen: false, transfer_24h: false, created_at: new Date().toISOString(), phone: '+60123456779' },
+        { id: 12, name: 'Yuki Tanaka', email: 'yuki@email.com', account_number: 'ACC-012', balance: 9200.50, currency_symbol: 'RM', country: 'Japan', is_frozen: false, transfer_24h: true, created_at: new Date().toISOString(), phone: '+60123456778' }
+    ];
+
+    // ===== DEBUG LOGGING =====
+    function logDebug(message, type = 'info') {
+        const container = document.getElementById('debugContainer');
+        const content = document.getElementById('debugContent');
+        container.classList.remove('hidden');
+        const timestamp = new Date().toLocaleTimeString();
+        const className = type === 'error' ? 'error-text' : type === 'success' ? 'success-text' : type === 'warning' ? 'warning-text' : 'info-text';
+        content.innerHTML += `<div class="${className}">[${timestamp}] ${message}</div>`;
+        content.scrollTop = content.scrollHeight;
+        console.log(`[FalconBridge] ${message}`);
+    }
+
+    // ===== SUPABASE INIT =====
+    function initSupabase() {
+        try {
+            if (typeof supabase === 'undefined') {
+                throw new Error('Supabase library not loaded. Check internet connection.');
+            }
+            supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+                auth: { persistSession: false }
+            });
+            logDebug('✅ Supabase client initialized successfully', 'success');
+            return true;
+        } catch(e) {
+            logDebug('❌ Failed to initialize Supabase: ' + e.message, 'error');
+            return false;
+        }
+    }
+
+    // ===== LOAD USERS =====
+    async function loadAllUsers(page = 1) {
+        try {
+            const usersList = document.getElementById('usersList');
+            usersList.innerHTML = `<div class="py-12 text-center text-slate-400 text-sm"><i class="fas fa-spinner fa-spin text-blue-400 text-xl block mb-3"></i>Loading users...</div>`;
+            
+            if(!supabaseClient) {
+                logDebug('⚠️ Supabase client not ready, reinitializing...', 'warning');
+                if(!initSupabase()) {
+                    loadDemoData();
+                    return;
+                }
+            }
+            
+            logDebug('🔄 Fetching users from Supabase...', 'info');
+            
+            // Try to fetch from Supabase with timeout
+            const timeoutPromise = new Promise((_, reject) => 
+                setTimeout(() => reject(new Error('Request timeout after 10 seconds')), 10000)
+            );
+            
+            const fetchPromise = supabaseClient
+                .from('users')
+                .select('*', { count: 'exact' });
+            
+            const { data, error, count } = await Promise.race([fetchPromise, timeoutPromise]);
+            
+            if (error) {
+                logDebug('❌ Supabase error: ' + error.message, 'error');
+                throw error;
+            }
+            
+            if (!data || data.length === 0) {
+                logDebug('📊 No users found in database', 'warning');
+                loadDemoData();
+                return;
+            }
+            
+            totalUsersCount = count || data.length;
+            allUsers = data;
+            currentPage = page;
+            
+            logDebug(`✅ Loaded ${allUsers.length} users from Supabase`, 'success');
+            logDebug(`📋 Sample user: ${JSON.stringify(allUsers[0])}`, 'info');
+            
+            usingDemoData = false;
+            document.getElementById('demoBanner').classList.add('hidden');
+            
+            updateStats(allUsers);
+            renderUsers(allUsers);
+            updatePagination();
+            
+        } catch(e) {
+            logDebug('❌ Error loading users: ' + e.message, 'error');
+            console.error('Full error:', e);
+            
+            // If it's a network error or CORS, load demo data
+            if (e.message.includes('Failed to fetch') || e.message.includes('timeout') || e.message.includes('CORS')) {
+                logDebug('⚠️ Network/CORS issue detected, loading demo data...', 'warning');
+                loadDemoData();
+            } else {
+                usersList.innerHTML = `
+                    <div class="py-12 text-center text-slate-400">
+                        <i class="fas fa-circle-exclamation text-2xl text-rose-400 block mb-3"></i>
+                        <p class="font-medium text-white">Failed to load users</p>
+                        <p class="text-xs mt-2 text-slate-500 max-w-md mx-auto">${e.message}</p>
+                        <div class="mt-4 flex flex-wrap gap-2 justify-center">
+                            <button onclick="loadAllUsers()" class="px-4 py-2 bg-blue-500/20 rounded-xl text-blue-400 text-sm hover:bg-blue-500/30">
+                                <i class="fas fa-redo mr-1"></i> Retry
+                            </button>
+                            <button onclick="loadDemoData()" class="px-4 py-2 bg-amber-500/20 rounded-xl text-amber-400 text-sm hover:bg-amber-500/30">
+                                <i class="fas fa-database mr-1"></i> Load Demo Data
+                            </button>
+                        </div>
+                    </div>
+                `;
+                showToastAdmin('Error loading users: ' + e.message, 'error');
+            }
+        }
+    }
+
+    // ===== LOAD DEMO DATA =====
+    function loadDemoData() {
+        usingDemoData = true;
+        allUsers = DEMO_USERS;
+        totalUsersCount = DEMO_USERS.length;
+        currentPage = 1;
+        
+        document.getElementById('demoBanner').classList.remove('hidden');
+        logDebug(`📊 Loaded ${allUsers.length} demo users`, 'success');
+        
+        updateStats(allUsers);
+        renderUsers(allUsers);
+        updatePagination();
+        showToastAdmin('Using demo data (Supabase connection unavailable)', 'warning');
+    }
+
+    // ===== UPDATE STATS =====
+    function updateStats(users) {
+        document.getElementById('totalUsers').textContent = totalUsersCount;
+        if(users && users.length) {
+            const today = new Date().toDateString();
+            const active = users.filter(u => u.created_at && new Date(u.created_at).toDateString() === today).length;
+            const frozen = users.filter(u => u.is_frozen).length;
+            document.getElementById('activeUsers').textContent = active;
+            document.getElementById('frozenUsers').textContent = frozen;
+            
+            const totalBal = users.reduce((sum, u) => sum + (u.balance || 0), 0);
+            document.getElementById('totalBalance').textContent = '$' + totalBal.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+        }
+    }
+
+    // ===== RENDER USERS =====
+    function renderUsers(users) {
+        const container = document.getElementById('usersList');
+        if(!users || !users.length) {
+            container.innerHTML = `<div class="py-12 text-center text-slate-400"><i class="fas fa-users-slash text-2xl block mb-2"></i>No users</div>`;
+            return;
+        }
+        
+        logDebug(`🖥️ Rendering ${users.length} users to the UI...`, 'info');
+        
+        container.innerHTML = users.map((u, index) => {
+            const name = u.name || u.full_name || u.username || 'Unknown User';
+            const email = u.email || '';
+            const accountNumber = u.account_number || u.account || u.id || 'N/A';
+            const balance = typeof u.balance === 'number' ? u.balance : 0;
+            const currencySymbol = u.currency_symbol || u.currency || '$';
+            const country = u.country || '';
+            const isFrozen = !!u.is_frozen;
+            const transfer24h = !!u.transfer_24h;
+            const createdAt = u.created_at || u.createdAt || '';
+            
+            return `
+            <div class="user-row py-3 flex flex-col md:flex-row md:items-center gap-3" data-account="${accountNumber}" data-name="${(name||'').toLowerCase()}" data-email="${(email||'').toLowerCase()}">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500/30 to-emerald-500/30 flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-user text-slate-200 text-sm"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="font-medium text-sm truncate">${name}</span>
+                            ${isFrozen ? `<span class="badge badge-frozen"><i class="fas fa-lock text-[10px] mr-1"></i>Frozen</span>` : `<span class="badge badge-active"><i class="fas fa-circle text-[6px] mr-1"></i>Active</span>`}
+                            ${transfer24h ? `<span class="badge badge-24h"><i class="fas fa-clock text-[10px] mr-1"></i>24H</span>` : ''}
+                        </div>
+                        <div class="text-xs text-slate-400 truncate">${email} · ${accountNumber}</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4 flex-shrink-0">
+                    <div class="text-right min-w-[70px]">
+                        <div class="font-semibold text-sm ${isFrozen ? 'text-rose-400' : 'text-emerald-300'}">${currencySymbol}${balance.toLocaleString(undefined,{minimumFractionDigits:2})}</div>
+                        <div class="text-[10px] text-slate-500">${country}</div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1">
+                        <button onclick="quickAddFunds('${accountNumber}')" class="action-icon text-emerald-400/70 hover:text-emerald-300" title="Add funds"><i class="fas fa-plus text-xs"></i></button>
+                        <button onclick="quickSetBalance('${accountNumber}')" class="action-icon text-blue-400/70 hover:text-blue-300" title="Set balance"><i class="fas fa-pen text-xs"></i></button>
+                        ${isFrozen ? 
+                            `<button onclick="quickUnfreezeAccount('${accountNumber}')" class="action-icon text-emerald-400/70 hover:text-emerald-300" title="Unfreeze"><i class="fas fa-unlock text-xs"></i></button>` : 
+                            `<button onclick="quickFreezeAccount('${accountNumber}')" class="action-icon text-rose-400/70 hover:text-rose-300" title="Freeze"><i class="fas fa-lock text-xs"></i></button>`
+                        }
+                        <button onclick="setFailSettings('${accountNumber}', ${u.fail_percentage || 50}, '${(u.fail_message || '').replace(/'/g,"\\'")}')" class="action-icon text-purple-400/70 hover:text-purple-300" title="Fail settings"><i class="fas fa-sliders text-xs"></i></button>
+                        <button onclick="showTransfer24hModal('${accountNumber}', ${transfer24h})" class="action-icon text-amber-400/70 hover:text-amber-300" title="24H transfer"><i class="fas fa-clock text-xs"></i></button>
+                        <button onclick="showDeleteConfirmation('${accountNumber}')" class="action-icon text-rose-400/70 hover:text-rose-300" title="Delete"><i class="fas fa-trash-can text-xs"></i></button>
+                    </div>
+                </div>
+            </div>
+        `}).join('');
+        
+        logDebug(`✅ Successfully rendered ${users.length} user cards`, 'success');
+    }
+
+    // ===== PAGINATION =====
+    function updatePagination() {
+        const ctrl = document.getElementById('paginationControls');
+        if(totalUsersCount > pageSize) {
+            ctrl.classList.remove('hidden');
+            const start = (currentPage-1)*pageSize+1, end = Math.min(currentPage*pageSize, totalUsersCount);
+            document.getElementById('pageStart').textContent = start;
+            document.getElementById('pageEnd').textContent = end;
+            document.getElementById('totalCount').textContent = totalUsersCount;
+            document.getElementById('prevPage').disabled = currentPage===1;
+            document.getElementById('nextPage').disabled = end>=totalUsersCount;
+        } else ctrl.classList.add('hidden');
+    }
+    function nextPage() { if(currentPage*pageSize < totalUsersCount) loadAllUsers(currentPage+1); }
+    function previousPage() { if(currentPage>1) loadAllUsers(currentPage-1); }
+    function filterUsers() {
+        const q = document.getElementById('searchUsers').value.toLowerCase();
+        document.querySelectorAll('.user-row').forEach(el => {
+            const acc = el.dataset.account || '', name = el.dataset.name || '', email = el.dataset.email || '';
+            el.style.display = (acc.includes(q) || name.includes(q) || email.includes(q)) ? '' : 'none';
+        });
+    }
+
+    // ===== QUICK ACTIONS =====
+    function quickAddFunds(acc) { document.getElementById('adminAccount').value=acc; document.getElementById('adminAmount').value=''; openModal('addFundsModal'); }
+    function quickSetBalance(acc) { document.getElementById('setBalanceAccount').value=acc; document.getElementById('setBalanceAmount').value=''; openModal('setBalanceModal'); }
+    function quickFreezeAccount(acc) { document.getElementById('freezeAccount').value=acc; document.getElementById('freezeReason').value='suspected_fraud'; document.getElementById('customReasonContainer').classList.add('hidden'); openModal('freezeAccountModal'); }
+    function quickUnfreezeAccount(acc) { document.getElementById('unfreezeAccount').value=acc; openModal('unfreezeAccountModal'); }
+    function showDeleteConfirmation(acc) { userToDelete=acc; openModal('deleteModal'); }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); document.getElementById(id).classList.add('flex'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); document.getElementById(id).classList.remove('flex'); }
+
+    // ===== ADMIN CRUD (with demo support) =====
+    async function addFundsToUser() {
+        const acc = document.getElementById('adminAccount').value.trim(), amount = parseFloat(document.getElementById('adminAmount').value);
+        if(!acc || isNaN(amount) || amount<=0) return showToastAdmin('Valid account & amount', 'error');
+        
+        if (usingDemoData) {
+            const user = allUsers.find(u => u.account_number === acc);
+            if (!user) return showToastAdmin('User not found in demo data', 'error');
+            user.balance = (user.balance || 0) + amount;
+            showToastAdmin(`Added ${user.currency_symbol||'$'}${amount} to ${user.name} (demo)`, 'success');
+            closeModal('addFundsModal');
+            renderUsers(allUsers);
+            updateStats(allUsers);
+            return;
+        }
+        
+        try {
+            const { data: user } = await supabaseClient.from('users').select('*').eq('account_number',acc).single();
+            if(!user) return showToastAdmin('User not found', 'error');
+            const newBal = (user.balance||0)+amount;
+            await supabaseClient.from('users').update({ balance: newBal }).eq('account_number', acc);
+            showToastAdmin(`Added ${user.currency_symbol||'$'}${amount} to ${user.name}`, 'success');
+            closeModal('addFundsModal'); loadAllUsers(currentPage);
+        } catch(e) { showToastAdmin('Error: '+e.message, 'error'); }
+    }
+    
+    async function setUserBalance() {
+        const acc = document.getElementById('setBalanceAccount').value.trim(), amount = parseFloat(document.getElementById('setBalanceAmount').value);
+        if(!acc || isNaN(amount) || amount<0) return showToastAdmin('Valid account & amount', 'error');
+        
+        if (usingDemoData) {
+            const user = allUsers.find(u => u.account_number === acc);
+            if (!user) return showToastAdmin('User not found in demo data', 'error');
+            user.balance = amount;
+            showToastAdmin(`Balance set to ${user.currency_symbol||'$'}${amount} for ${user.name} (demo)`, 'success');
+            closeModal('setBalanceModal');
+            renderUsers(allUsers);
+            updateStats(allUsers);
+            return;
+        }
+        
+        try {
+            const { data: user } = await supabaseClient.from('users').select('*').eq('account_number',acc).single();
+            if(!user) return showToastAdmin('User not found', 'error');
+            await supabaseClient.from('users').update({ balance: amount }).eq('account_number', acc);
+            showToastAdmin(`Balance set to ${user.currency_symbol||'$'}${amount}`, 'success');
+            closeModal('setBalanceModal'); loadAllUsers(currentPage);
+        } catch(e) { showToastAdmin('Error: '+e.message, 'error'); }
+    }
+    
+    async function freezeUserAccount() {
+        const acc = document.getElementById('freezeAccount').value.trim();
+        if(!acc) return showToastAdmin('Account required', 'error');
+        const reason = document.getElementById('freezeReason').value, custom = document.getElementById('customFreezeReason').value;
+        
+        if (usingDemoData) {
+            const user = allUsers.find(u => u.account_number === acc);
+            if (!user) return showToastAdmin('User not found in demo data', 'error');
+            if (user.is_frozen) return showToastAdmin('Already frozen', 'warning');
+            user.is_frozen = true;
+            user.freeze_reason = reason === 'other' ? custom : reason;
+            showToastAdmin(`Account ${acc} frozen (demo)`, 'success');
+            closeModal('freezeAccountModal');
+            renderUsers(allUsers);
+            updateStats(allUsers);
+            return;
+        }
+        
+        try {
+            const { data: user } = await supabaseClient.from('users').select('*').eq('account_number',acc).single();
+            if(!user) return showToastAdmin('User not found', 'error');
+            if(user.is_frozen) return showToastAdmin('Already frozen', 'warning');
+            await supabaseClient.from('users').update({ is_frozen: true, freeze_reason: reason==='other'?custom:reason, frozen_at: new Date().toISOString() }).eq('account_number', acc);
+            showToastAdmin('Account frozen', 'success'); closeModal('freezeAccountModal'); loadAllUsers(currentPage);
+        } catch(e) { showToastAdmin('Error: '+e.message, 'error'); }
+    }
+    
+    async function unfreezeUserAccount() {
+        const acc = document.getElementById('unfreezeAccount').value.trim();
+        if(!acc) return showToastAdmin('Account required', 'error');
+        
+        if (usingDemoData) {
+            const user = allUsers.find(u => u.account_number === acc);
+            if (!user) return showToastAdmin('User not found in demo data', 'error');
+            if (!user.is_frozen) return showToastAdmin('Not frozen', 'warning');
+            user.is_frozen = false;
+            user.freeze_reason = null;
+            showToastAdmin(`Account ${acc} unfrozen (demo)`, 'success');
+            closeModal('unfreezeAccountModal');
+            renderUsers(allUsers);
+            updateStats(allUsers);
+            return;
+        }
+        
+        try {
+            const { data: user } = await supabaseClient.from('users').select('*').eq('account_number',acc).single();
+            if(!user) return showToastAdmin('User not found', 'error');
+            if(!user.is_frozen) return showToastAdmin('Not frozen', 'warning');
+            await supabaseClient.from('users').update({ is_frozen: false, freeze_reason: null, frozen_at: null }).eq('account_number', acc);
+            showToastAdmin('Account unfrozen', 'success'); closeModal('unfreezeAccountModal'); loadAllUsers(currentPage);
+        } catch(e) { showToastAdmin('Error: '+e.message, 'error'); }
+    }
+    
+    async function confirmDeleteUser() {
+        if(!userToDelete) return;
+        
+        if (usingDemoData) {
+            const index = allUsers.findIndex(u => u.account_number === userToDelete);
+            if (index === -1) return showToastAdmin('User not found', 'error');
+            allUsers.splice(index, 1);
+            totalUsersCount = allUsers.length;
+            showToastAdmin('User deleted (demo)', 'success');
+            closeModal('deleteModal');
+            renderUsers(allUsers);
+            updateStats(allUsers);
+            updatePagination();
+            userToDelete = null;
+            return;
+        }
+        
+        try {
+            await supabaseClient.from('users').delete().eq('account_number', userToDelete);
+            showToastAdmin('User deleted', 'success'); closeModal('deleteModal'); loadAllUsers(currentPage); userToDelete=null;
+        } catch(e) { showToastAdmin('Error: '+e.message, 'error'); }
+    }
+    
+    function exportUserData() {
+        if(!allUsers.length) return showToastAdmin('No data', 'warning');
+        const csv = "Name,Email,Phone,Account,Balance,Country,Status,24H\n" + allUsers.map(u => `"${u.name||''}","${u.email||''}","${u.phone||''}","${u.account_number||''}",${u.balance||0},"${u.country||''}","${u.is_frozen?'Frozen':'Active'}","${u.transfer_24h?'Enabled':'Disabled'}"`).join("\n");
+        const a = document.createElement('a'); a.href = 'data:text/csv,'+encodeURIComponent(csv); a.download='falcon_users.csv'; a.click();
+        showToastAdmin('Exported', 'success');
+    }
+    
+    // ===== FAIL SETTINGS =====
+    function setFailSettings(acc, perc, msg) {
+        document.getElementById('failTargetAccount').value=acc; document.getElementById('failUserAccount').textContent=acc;
+        document.getElementById('failPercentage').value=perc||50; document.getElementById('failMessage').value=msg||'';
+        openModal('failSettingsModal');
+    }
+    async function saveFailSettings() {
+        const acc = document.getElementById('failTargetAccount').value;
+        const perc = parseInt(document.getElementById('failPercentage').value)||50;
+        const msg = document.getElementById('failMessage').value.trim();
+        if(perc<10 || perc>95) return showToastAdmin('Percentage 10-95', 'error');
+        
+        if (usingDemoData) {
+            const user = allUsers.find(u => u.account_number === acc);
+            if (!user) return showToastAdmin('User not found', 'error');
+            user.fail_percentage = perc;
+            user.fail_message = msg || null;
+            showToastAdmin('Fail settings saved (demo)', 'success');
+            closeModal('failSettingsModal');
+            return;
+        }
+        
+        try {
+            await supabaseClient.from('users').update({ fail_percentage: perc, fail_message: msg||null }).eq('account_number', acc);
+            showToastAdmin('Fail settings saved', 'success'); closeModal('failSettingsModal'); loadAllUsers(currentPage);
+        } catch(e) { showToastAdmin('Error: '+e.message, 'error'); }
+    }
+    
+    // ===== 24H TRANSFER =====
+    function showTransfer24hModal(acc, enabled) {
+        document.getElementById('transfer24hTargetAccount').value=acc;
+        document.getElementById('transfer24hUserAccount').textContent=acc;
+        update24hUI(enabled);
+        openModal('transfer24hModal');
+    }
+    function update24hUI(enabled) {
+        const status = document.getElementById('transfer24hStatus'), btn = document.getElementById('toggle24hBtn');
+        if(enabled) { status.textContent='Enabled'; status.className='text-sm font-medium text-emerald-400'; btn.textContent='Disable'; btn.className='px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-500/20 text-rose-300 hover:bg-rose-500/30'; }
+        else { status.textContent='Disabled'; status.className='text-sm font-medium text-rose-400'; btn.textContent='Enable'; btn.className='px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30'; }
+    }
+    async function toggle24hTransfer() {
+        const acc = document.getElementById('transfer24hTargetAccount').value;
+        const enabled = document.getElementById('transfer24hStatus').textContent === 'Enabled';
+        
+        if (usingDemoData) {
+            const user = allUsers.find(u => u.account_number === acc);
+            if (!user) return showToastAdmin('User not found', 'error');
+            user.transfer_24h = !enabled;
+            update24hUI(!enabled);
+            showToastAdmin(`24H ${!enabled?'enabled':'disabled'} (demo)`, 'success');
+            renderUsers(allUsers);
+            return;
+        }
+        
+        try {
+            await supabaseClient.from('users').update({ transfer_24h: !enabled }).eq('account_number', acc);
+            update24hUI(!enabled);
+            showToastAdmin(`24H ${!enabled?'enabled':'disabled'}`, 'success');
+            loadAllUsers(currentPage);
+        } catch(e) { showToastAdmin('Error: '+e.message, 'error'); }
+    }
+    
+    function showToastAdmin(msg, type='success') {
+        const el = document.getElementById('notification'), icon = document.getElementById('notificationIcon'), title = document.getElementById('notificationTitle'), text = document.getElementById('notificationMessage');
+        el.className = 'fixed top-4 right-4 toast rounded-xl px-4 py-3 max-w-xs w-full z-50';
+        if(type==='success') { el.classList.add('toast-success'); icon.className='fas fa-circle-check text-emerald-400'; title.textContent='Success'; }
+        else if(type==='error') { el.classList.add('toast-error'); icon.className='fas fa-circle-exclamation text-rose-400'; title.textContent='Error'; }
+        else { el.classList.add('toast-warning'); icon.className='fas fa-triangle-exclamation text-amber-400'; title.textContent='Warning'; }
+        text.textContent=msg; el.classList.remove('hidden');
+        clearTimeout(window.toastTimer); window.toastTimer = setTimeout(() => el.classList.add('hidden'), 4000);
+    }
+
+    // ===== RECEIPT LOGIC =====
+    const CURRENCY_SYMBOLS = { 'MYR':'RM','USD':'$','SGD':'S$','EUR':'€','GBP':'£','JPY':'¥','CNY':'¥','IDR':'Rp','THB':'฿','VND':'₫','PHP':'₱','INR':'₹','KRW':'₩','TWD':'NT$','HKD':'HK$','AUD':'A$','CAD':'C$','MAD':'DH','BND':'B$' };
+    function updateCurrency() {
+        const country = document.getElementById('recipientCountry').value;
+        const map = { 'Malaysia':'MYR','Singapore':'SGD','United States':'USD','United Kingdom':'GBP','Japan':'JPY','China':'CNY','Indonesia':'IDR','Thailand':'THB','Vietnam':'VND','Philippines':'PHP','India':'INR','South Korea':'KRW','Taiwan':'TWD','Hong Kong':'HKD','Australia':'AUD','Canada':'CAD','Germany':'EUR','France':'EUR','Morocco':'MAD','Brunei':'BND' };
+        document.getElementById('currencyCode').value = map[country] || 'MYR';
+    }
+    function getReceiptData() {
+        const currency = document.getElementById('currencyCode').value;
+        const symbol = CURRENCY_SYMBOLS[currency] || 'RM';
+        return {
+            recipientName: document.getElementById('recipientName').value || 'John Doe',
+            recipientAccount: document.getElementById('recipientAccount').value || 'ACC-000000',
+            country: document.getElementById('recipientCountry').value,
+            currency, symbol,
+            amount: parseFloat(document.getElementById('amount').value) || 0,
+            description: document.getElementById('description').value || 'Fund Transfer',
+            reference: document.getElementById('reference').value || 'REF-' + Date.now().toString().slice(-6),
+            senderName: 'Falcon Bridge HQ'
+        };
+    }
+    function previewReceipt() {
+        const data = getReceiptData();
+        if (data.amount <= 0) { showToast('Please enter a valid amount', 'error'); return; }
+        document.getElementById('previewSender').textContent = data.senderName;
+        document.getElementById('previewRecipient').textContent = data.recipientName + (data.recipientAccount ? ' (' + data.recipientAccount + ')' : '');
+        document.getElementById('previewCountry').textContent = data.country;
+        document.getElementById('previewCurrency').textContent = data.currency + ' (' + data.symbol + ')';
+        document.getElementById('previewDescription').textContent = data.description;
+        document.getElementById('previewRef').textContent = data.reference;
+        document.getElementById('previewAmount').textContent = data.symbol + ' ' + data.amount.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+        document.getElementById('previewYear').textContent = new Date().getFullYear();
+        document.querySelector('#receiptContent .receipt-header + div span').textContent = 'TXN-' + Date.now().toString().slice(-8);
+        showToast('Receipt preview updated!', 'success');
+    }
+    async function downloadPDF() {
+        const data = getReceiptData();
+        if (data.amount <= 0) { showToast('Please enter a valid amount', 'error'); return; }
+        previewReceipt(); await new Promise(r => setTimeout(r, 300));
+        showToast('Generating PDF...', 'info');
+        try {
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            const pdfWidth = pdf.internal.pageSize.getWidth(), pdfHeight = pdf.internal.pageSize.getHeight();
+            const receiptElement = document.getElementById('receiptContent');
+            const canvas = await html2canvas(receiptElement, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, width: receiptElement.scrollWidth, height: receiptElement.scrollHeight });
+            const imgData = canvas.toDataURL('image/jpeg', 0.95);
+            const imgWidth = pdfWidth - 20, imgHeight = (canvas.height * imgWidth) / canvas.width;
+            pdf.addImage(imgData, 'JPEG', 10, 10, imgWidth, Math.min(imgHeight, pdfHeight - 20));
+            pdf.setFontSize(8); pdf.setTextColor('#94a3b8');
+            pdf.text('Generated by Falcon Bridge Admin Panel', pdfWidth/2, pdfHeight - 8, { align: 'center' });
+            pdf.save(`receipt_${data.reference}.pdf`);
+            showToast('PDF downloaded!', 'success');
+        } catch(e) { showToast('Error: '+e.message, 'error'); }
+    }
+    async function downloadPNG() {
+        const data = getReceiptData();
+        if (data.amount <= 0) { showToast('Please enter a valid amount', 'error'); return; }
+        previewReceipt(); await new Promise(r => setTimeout(r, 300));
+        showToast('Generating PNG...', 'info');
+        try {
+            const receiptElement = document.getElementById('receiptContent');
+            const canvas = await html2canvas(receiptElement, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, width: receiptElement.scrollWidth, height: receiptElement.scrollHeight });
+            const link = document.createElement('a'); link.download = `receipt_${data.reference}.png`; link.href = canvas.toDataURL('image/png'); link.click();
+            showToast('PNG downloaded!', 'success');
+        } catch(e) { showToast('Error: '+e.message, 'error'); }
+    }
+    function showToast(message, type = 'info') {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.className = 'toast ' + type + ' show';
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => { toast.classList.remove('show'); }, 3000);
+    }
+
+    // ===== AUTO PREVIEW RECEIPT =====
+    let previewTimeout;
+    document.querySelectorAll('#recipientName, #recipientAccount, #recipientCountry, #currencyCode, #amount, #description, #reference').forEach(f => {
+        f.addEventListener('input', function() { clearTimeout(previewTimeout); previewTimeout = setTimeout(previewReceipt, 500); });
+    });
+
+    // ===== INIT =====
+    (function init() {
+        logDebug('🚀 Admin panel initializing...', 'info');
+        if(initSupabase()) {
+            loadAllUsers();
+        } else {
+            loadDemoData();
+        }
+        document.getElementById('freezeReason').addEventListener('change', function() {
+            document.getElementById('customReasonContainer').classList.toggle('hidden', this.value !== 'other');
+        });
+        setInterval(() => { document.getElementById('liveTime').textContent = new Date().toLocaleTimeString(); }, 1000);
+        setTimeout(previewReceipt, 400);
+    })();
+
+    // Close modals on backdrop click
+    document.addEventListener('click', function(e) {
+        if(e.target.classList.contains('modal-bg')) {
+            document.querySelectorAll('.modal-bg.flex').forEach(m => { m.classList.add('hidden'); m.classList.remove('flex'); });
+        }
+    });
+    document.addEventListener('keydown', e => { if(e.key==='Escape') document.querySelectorAll('.modal-bg.flex').forEach(m => { m.classList.add('hidden'); m.classList.remove('flex'); }); });
+</script>
+</body>
+</html>

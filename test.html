@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en" x-data="{ darkMode: false, mobileMenuOpen: false }"
+    x-init="darkMode = localStorage.getItem('darkMode') === 'true' || (!localStorage.getItem('darkMode') && window.matchMedia('(prefers-color-scheme: dark)').matches)"
+    :class="{ 'dark': darkMode }">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Falcon Bridge – Premium Digital Banking</title>
+    <meta name="description" content="Falcon Bridge – secure, modern banking with integrity. Powered by tech-forward solutions.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦅</text></svg>">
+
+    <!-- Tailwind + plugins -->
+    <script src="https://cdn.tailwindcss.com/?plugins=forms,typography,aspect-ratio,line-clamp"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 400: '#60a5fa', DEFAULT: '#2563eb', 500: '#2563eb', 600: '#1d4ed8', 700: '#1e40af', 800: '#1e3a8a', 900: '#172554' },
+                        techblue: { 50: '#f0f9ff', 100: '#e0f2fe', 200: '#bae6fd', 300: '#7dd3fc', 400: '#38bdf8', DEFAULT: '#0ea5e9', 500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1', 800: '#075985', 900: '#0c4a6e' },
+                        orange: { 50: '#fff7ed', 100: '#ffedd5', 200: '#fed7aa', 300: '#fdba74', 400: '#fb923c', DEFAULT: '#f97316', 500: '#f97316', 600: '#ea580c', 700: '#c2410c', 800: '#9a3412', 900: '#7c2d12' },
+                        navy: { 50: '#f0f4f8', 100: '#d9e2ec', 200: '#bcccdc', 300: '#9fb3c8', 400: '#829ab1', DEFAULT: '#1e293b', 600: '#0f172a', 700: '#0b1120' },
+                        slate: { 50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 300: '#cbd5e1', 400: '#94a3b8', 500: '#64748b', 600: '#475569', 700: '#334155', 800: '#1e293b', 900: '#0f172a' }
+                    },
+                    fontFamily: { 'display': ['Inter', 'system-ui'], 'sans': ['Inter', 'system-ui'] },
+                    backgroundImage: {
+                        'tech-grid': "url('data:image/svg+xml,%3Csvg width=\"60\" height=\"60\" viewBox=\"0 0 60 60\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cg fill=\"none\" fill-rule=\"evenodd\"%3E%3Cg fill=\"%232563eb\" fill-opacity=\"0.03\"%3E%3Cpath d=\"M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')"
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', system-ui;
+            background: #f8fafc;
+            transition: background 0.3s;
+        }
+        .dark body {
+            background: #0f172a;
+        }
+        .logo-text {
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        .hero-gradient {
+            background: linear-gradient(145deg, #0b1120 0%, #1e293b 60%, #2d3b4f 100%);
+        }
+        .dark .hero-gradient {
+            background: linear-gradient(145deg, #020617 0%, #0f172a 60%, #1e293b 100%);
+        }
+        .section-alt {
+            background: #ffffff;
+        }
+        .dark .section-alt {
+            background: #1e293b;
+        }
+        .coat-badge {
+            background: linear-gradient(145deg, #fef9c3, #fde047);
+            border: 2px solid #ca8a04;
+            color: #78350f;
+            box-shadow: 0 8px 25px rgba(234, 179, 8, 0.25);
+            transition: all 0.3s;
+        }
+        .dark .coat-badge {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border-color: #eab308;
+            color: #fef08a;
+            box-shadow: 0 8px 25px rgba(234, 179, 8, 0.15);
+        }
+        .card-premium {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .dark .card-premium {
+            background: rgba(15, 23, 42, 0.8);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+        .partner-badge {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(234, 179, 8, 0.2);
+            padding: 0.4rem 1.2rem;
+            border-radius: 100px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+        }
+        .dark .partner-badge {
+            background: rgba(30, 41, 59, 0.6);
+            border-color: rgba(234, 179, 8, 0.15);
+            color: #e2e8f0;
+        }
+        .partner-badge:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+        }
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 35s linear infinite;
+            padding-left: 100%;
+        }
+        .marquee-content:hover {
+            animation-play-state: paused;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+        .marquee-container::before,
+        .marquee-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            width: 60px;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .marquee-container::before {
+            left: 0;
+            background: linear-gradient(to right, #f8fafc, transparent);
+        }
+        .marquee-container::after {
+            right: 0;
+            background: linear-gradient(to left, #f8fafc, transparent);
+        }
+        .dark .marquee-container::before {
+            background: linear-gradient(to right, #0f172a, transparent);
+        }
+        .dark .marquee-container::after {
+            background: linear-gradient(to left, #0f172a, transparent);
+        }
+
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @media (max-width: 640px) {
+            .partner-badge { font-size: 0.7rem; padding: 0.25rem 0.8rem; }
+            .coat-badge { width: 3rem; height: 3rem; font-size: 1.5rem; }
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb, #0ea5e9);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4);
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #f97316, #fb923c);
+            transition: all 0.3s ease;
+        }
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(249, 115, 22, 0.4);
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .dark .glass-effect {
+            background: rgba(15, 23, 42, 0.8);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Preloader -->
+    <div class="fixed inset-0 z-[9999] bg-white/90 dark:bg-navy-900/90 backdrop-blur-sm flex items-center justify-center transition-opacity duration-700" id="preloader">
+        <div class="text-center">
+            <div class="w-14 h-14 border-4 border-orange-400 border-t-blue-600 rounded-full animate-spin mx-auto mb-4"></div>
+            <div class="text-navy-800 dark:text-white font-bold text-xl tracking-wider">FALCON <span class="text-orange-500">BRIDGE</span></div>
+            <div class="text-slate-500 dark:text-slate-400 text-sm mt-1">Secure · Modern · Banking</div>
+        </div>
+    </div>
+
+    <!-- ===== NAVIGATION ===== -->
+    <nav class="sticky top-0 z-50 bg-white/80 dark:bg-navy-800/80 backdrop-blur-xl border-b border-slate-200/50 dark:border-slate-700/50 shadow-sm">
+        <!-- top bar: coat + partners -->
+        <div class="bg-gradient-to-r from-blue-50 via-orange-50 to-amber-50 dark:from-navy-700 dark:via-navy-800 dark:to-navy-900 border-b border-blue-200/50 dark:border-blue-800/30 py-1.5">
+            <div class="max-w-7xl mx-auto px-4 flex items-center justify-between flex-wrap gap-1">
+                <div class="flex items-center gap-3 text-xs font-medium text-blue-700 dark:text-blue-300">
+                    <i class="fas fa-crown text-orange-500"></i>
+                    <span class="hidden sm:inline">FALCON BRIDGE BANK</span>
+                    <span class="hidden md:inline">·</span>
+                    <span class="hidden md:inline">Integriti · Kemajuan</span>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="partner-badge"><i class="fas fa-handshake text-orange-500"></i> Maybank</span>
+                    <span class="partner-badge"><i class="fas fa-handshake text-orange-500"></i> BSN</span>
+                    <span class="partner-badge hidden sm:inline-flex"><i class="fas fa-handshake text-orange-500"></i> Bank Rakyat</span>
+                    <span class="partner-badge hidden lg:inline-flex"><i class="fas fa-handshake text-orange-500"></i> Agrobank</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- main nav -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 lg:h-20">
+                <!-- logo + coat -->
+                <div class="flex items-center gap-3">
+                    <div class="coat-badge rounded-full w-10 h-10 lg:w-12 lg:h-12 flex items-center justify-center text-xl lg:text-2xl shadow-lg">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <div>
+                        <h1 class="logo-text text-xl lg:text-2xl text-navy-700 dark:text-white tracking-tight">FALCON <span class="text-orange-500">BRIDGE</span></h1>
+                        <p class="text-[9px] lg:text-[10px] uppercase tracking-[0.15em] text-slate-500 dark:text-slate-400 font-semibold">· digital banking ·</p>
+                    </div>
+                </div>
+
+                <!-- desktop nav -->
+                <div class="hidden lg:flex items-center gap-1">
+                    <a href="#" class="px-4 py-2 text-slate-700 dark:text-slate-200 font-medium hover:text-blue-600 dark:hover:text-orange-400 transition rounded-lg hover:bg-blue-50 dark:hover:bg-navy-700">Home</a>
+                    <a href="#" class="px-4 py-2 text-slate-700 dark:text-slate-200 font-medium hover:text-blue-600 dark:hover:text-orange-400 transition rounded-lg hover:bg-blue-50 dark:hover:bg-navy-700">About</a>
+                    <a href="#" class="px-4 py-2 text-slate-700 dark:text-slate-200 font-medium hover:text-blue-600 dark:hover:text-orange-400 transition rounded-lg hover:bg-blue-50 dark:hover:bg-navy-700">Products</a>
+                    <a href="#" class="px-4 py-2 text-slate-700 dark:text-slate-200 font-medium hover:text-blue-600 dark:hover:text-orange-400 transition rounded-lg hover:bg-blue-50 dark:hover:bg-navy-700">Partners</a>
+                    <a href="#" class="px-4 py-2 text-slate-700 dark:text-slate-200 font-medium hover:text-blue-600 dark:hover:text-orange-400 transition rounded-lg hover:bg-blue-50 dark:hover:bg-navy-700">Contact</a>
+                </div>
+
+                <!-- actions: Login & Register -->
+                <div class="hidden lg:flex items-center gap-3">
+                    <button @click="darkMode = !darkMode; localStorage.setItem('darkMode', darkMode)" class="p-2.5 rounded-xl bg-slate-100 dark:bg-navy-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-navy-600 transition">
+                        <i class="fas fa-sun dark:hidden"></i><i class="fas fa-moon hidden dark:block"></i>
+                    </button>
+                    <a href="#" class="px-5 py-2.5 text-blue-600 dark:text-orange-400 font-semibold hover:text-blue-700 dark:hover:text-orange-300 transition"><i class="fas fa-sign-in-alt mr-2"></i>Login</a>
+                    <a href="#" class="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"><i class="fas fa-user-plus mr-2"></i>Register</a>
+                </div>
+
+                <!-- mobile toggle -->
+                <button @click="mobileMenuOpen = !mobileMenuOpen" class="lg:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-navy-700 text-slate-600 dark:text-slate-300">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- mobile menu -->
+        <div x-show="mobileMenuOpen" x-transition class="lg:hidden absolute top-full left-0 right-0 bg-white/95 dark:bg-navy-800/95 backdrop-blur-xl border-t border-slate-200 dark:border-slate-700 shadow-xl">
+            <div class="px-4 py-5 space-y-2">
+                <a href="#" class="flex items-center px-4 py-3 text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-navy-700 rounded-xl"><i class="fas fa-home w-6 text-orange-500"></i>Home</a>
+                <a href="#" class="flex items-center px-4 py-3 text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-navy-700 rounded-xl"><i class="fas fa-info-circle w-6 text-orange-500"></i>About</a>
+                <a href="#" class="flex items-center px-4 py-3 text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-navy-700 rounded-xl"><i class="fas fa-university w-6 text-orange-500"></i>Products</a>
+                <a href="#" class="flex items-center px-4 py-3 text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-navy-700 rounded-xl"><i class="fas fa-handshake w-6 text-orange-500"></i>Partners</a>
+                <a href="#" class="flex items-center px-4 py-3 text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-navy-700 rounded-xl"><i class="fas fa-envelope w-6 text-orange-500"></i>Contact</a>
+                <div class="pt-3 border-t border-slate-200 dark:border-slate-700 flex flex-col gap-2">
+                    <button @click="darkMode = !darkMode; localStorage.setItem('darkMode', darkMode)" class="flex items-center w-full px-4 py-3 text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-navy-700 rounded-xl">
+                        <i class="fas fa-sun mr-3 dark:hidden"></i><i class="fas fa-moon mr-3 hidden dark:block"></i>
+                        <span x-text="darkMode ? 'Switch to Light' : 'Switch to Dark'"></span>
+                    </button>
+                    <div class="flex gap-3 mt-2">
+                        <a href="#" class="flex-1 text-center px-4 py-3 bg-blue-50 dark:bg-navy-700 text-blue-600 dark:text-orange-400 font-semibold rounded-xl"><i class="fas fa-sign-in-alt mr-2"></i>Login</a>
+                        <a href="#" class="flex-1 text-center px-4 py-3 bg-gradient-to-r from-blue-600 to-blue-500 text-white font-bold rounded-xl"><i class="fas fa-user-plus mr-2"></i>Register</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== DASHBOARD HERO ===== -->
+    <section class="relative hero-gradient text-white overflow-hidden">
+        <div class="absolute inset-0 bg-tech-grid opacity-[0.08]"></div>
+        <div class="absolute top-0 right-0 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 left-0 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl"></div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full mb-5 border border-white/10">
+                        <i class="fas fa-crown text-orange-400"></i>
+                        <span class="text-sm font-semibold tracking-wide">MALAYSIA · SOVEREIGN BANK</span>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] mb-5">
+                        Banking for <br><span class="bg-gradient-to-r from-orange-300 to-orange-500 bg-clip-text text-transparent">National Progress</span>
+                    </h1>
+
+                    <p class="text-lg text-slate-200 mb-6 max-w-xl leading-relaxed">
+                        Falcon Bridge Bank champions integrity, sustainable development, and community welfare — in partnership with Malaysia's leading financial institutions.
+                    </p>
+
+                    <!-- coat badge + partners -->
+                    <div class="flex flex-wrap items-center gap-4 mb-8">
+                        <div class="coat-badge rounded-full w-14 h-14 flex items-center justify-center text-3xl shadow-lg flex-shrink-0">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="partner-badge"><i class="fas fa-handshake text-orange-500"></i> Maybank</span>
+                            <span class="partner-badge"><i class="fas fa-handshake text-orange-500"></i> BSN</span>
+                            <span class="partner-badge"><i class="fas fa-handshake text-orange-500"></i> Bank Rakyat</span>
+                            <span class="partner-badge hidden sm:inline-flex"><i class="fas fa-handshake text-orange-500"></i> Agrobank</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#" class="inline-flex items-center px-8 py-3.5 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-bold rounded-xl shadow-xl hover:shadow-2xl transition-all"><i class="fas fa-user-plus mr-3"></i>Open Account</a>
+                        <a href="#" class="inline-flex items-center px-8 py-3.5 bg-white/10 backdrop-blur-sm hover:bg-white/20 border border-white/20 rounded-xl font-semibold transition-all"><i class="fas fa-info-circle mr-3"></i>Learn More</a>
+                    </div>
+                </div>
+
+                <!-- right visual -->
+                <div class="relative flex justify-center">
+                    <div class="card-premium rounded-3xl p-6 w-full max-w-md border border-white/10 shadow-2xl">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-navy-800/40 rounded-2xl p-5 text-center border border-blue-500/20 backdrop-blur-sm">
+                                <i class="fas fa-flag text-3xl text-orange-400 mb-2"></i>
+                                <div class="font-bold text-lg">5 Pillars</div>
+                                <div class="text-xs text-slate-300">Rukun Negara</div>
+                            </div>
+                            <div class="bg-navy-800/40 rounded-2xl p-5 text-center border border-blue-500/20 backdrop-blur-sm">
+                                <i class="fas fa-scale-balanced text-3xl text-orange-400 mb-2"></i>
+                                <div class="font-bold text-lg">Unity</div>
+                                <div class="text-xs text-slate-300">Perpaduan</div>
+                            </div>
+                            <div class="bg-navy-800/40 rounded-2xl p-5 text-center border border-blue-500/20 backdrop-blur-sm">
+                                <i class="fas fa-tree text-3xl text-orange-400 mb-2"></i>
+                                <div class="font-bold text-lg">Sustainable</div>
+                                <div class="text-xs text-slate-300">Lestari</div>
+                            </div>
+                            <div class="bg-navy-800/40 rounded-2xl p-5 text-center border border-blue-500/20 backdrop-blur-sm">
+                                <i class="fas fa-people-group text-3xl text-orange-400 mb-2"></i>
+                                <div class="font-bold text-lg">Community</div>
+                                <div class="text-xs text-slate-300">Komuniti</div>
+                            </div>
+                        </div>
+                        <div class="mt-5 text-center text-xs text-slate-400 border-t border-white/10 pt-4">
+                            <i class="fas fa-crown text-orange-400 mr-1"></i> In partnership with Maybank, BSN &amp; others
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== PARTNERSHIP SHOWCASE ===== -->
+    <section class="py-12 bg-white dark:bg-navy-900 border-y border-slate-200 dark:border-slate-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-center gap-6 md:gap-10">
+                <span class="text-sm font-semibold text-slate-500 dark:text-slate-400 tracking-wider">STRATEGIC PARTNERS</span>
+                <span class="partner-badge text-base"><i class="fas fa-university text-orange-500"></i> Maybank</span>
+                <span class="partner-badge text-base"><i class="fas fa-university text-orange-500"></i> BSN</span>
+                <span class="partner-badge text-base"><i class="fas fa-university text-orange-500"></i> Bank Rakyat</span>
+                <span class="partner-badge text-base"><i class="fas fa-university text-orange-500"></i> Agrobank</span>
+                <span class="partner-badge text-base"><i class="fas fa-university text-orange-500"></i> MBSB</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== CORE BANKING PRODUCTS ===== -->
+    <section class="py-20 section-alt">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-14">
+                <div class="inline-flex items-center px-4 py-2 bg-blue-100 dark:bg-navy-700 text-blue-700 dark:text-blue-300 rounded-full text-sm font-semibold mb-4"><i class="fas fa-university mr-2"></i> Banking Products</div>
+                <h2 class="text-3xl sm:text-4xl font-bold text-navy-800 dark:text-white">Financial <span class="bg-gradient-to-r from-blue-500 to-orange-500 bg-clip-text text-transparent">Solutions</span> for All</h2>
+                <p class="text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto mt-3">From personal banking to corporate finance, Falcon Bridge serves every Malaysian.</p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+                <div class="bg-white dark:bg-navy-800 rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all border border-slate-100 dark:border-navy-700 hover:-translate-y-1">
+                    <div class="w-12 h-12 bg-blue-100 dark:bg-navy-700 rounded-xl flex items-center justify-center mb-4"><i class="fas fa-user-circle text-xl text-blue-600 dark:text-blue-400"></i></div>
+                    <h3 class="text-lg font-bold text-navy-800 dark:text-white">Personal Banking</h3>
+                    <p class="text-slate-600 dark:text-slate-300 text-sm">Savings, loans, credit cards, and digital banking tailored for individuals.</p>
+                </div>
+                <div class="bg-white dark:bg-navy-800 rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all border border-slate-100 dark:border-navy-700 hover:-translate-y-1">
+                    <div class="w-12 h-12 bg-orange-100 dark:bg-navy-700 rounded-xl flex items-center justify-center mb-4"><i class="fas fa-building text-xl text-orange-600 dark:text-orange-400"></i></div>
+                    <h3 class="text-lg font-bold text-navy-800 dark:text-white">Business Banking</h3>
+                    <p class="text-slate-600 dark:text-slate-300 text-sm">Corporate accounts, trade finance, and cash management solutions.</p>
+                </div>
+                <div class="bg-white dark:bg-navy-800 rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all border border-slate-100 dark:border-navy-700 hover:-translate-y-1">
+                    <div class="w-12 h-12 bg-blue-100 dark:bg-navy-700 rounded-xl flex items-center justify-center mb-4"><i class="fas fa-chart-line text-xl text-blue-600 dark:text-blue-400"></i></div>
+                    <h3 class="text-lg font-bold text-navy-800 dark:text-white">Wealth Management</h3>
+                    <p class="text-slate-600 dark:text-slate-300 text-sm">Investment advisory, retirement planning, and portfolio management.</p>
+                </div>
+                <div class="bg-white dark:bg-navy-800 rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all border border-slate-100 dark:border-navy-700 hover:-translate-y-1">
+                    <div class="w-12 h-12 bg-orange-100 dark:bg-navy-700 rounded-xl flex items-center justify-center mb-4"><i class="fas fa-globe-asia text-xl text-orange-600 dark:text-orange-400"></i></div>
+                    <h3 class="text-lg font-bold text-navy-800 dark:text-white">International Banking</h3>
+                    <p class="text-slate-600 dark:text-slate-300 text-sm">Multi-currency accounts, forex, and cross-border transfers.</p>
+                </div>
+                <div class="bg-white dark:bg-navy-800 rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all border border-slate-100 dark:border-navy-700 hover:-translate-y-1">
+                    <div class="w-12 h-12 bg-blue-100 dark:bg-navy-700 rounded-xl flex items-center justify-center mb-4"><i class="fas fa-mobile-alt text-xl text-blue-600 dark:text-blue-400"></i></div>
+                    <h3 class="text-lg font-bold text-navy-800 dark:text-white">Digital Banking</h3>
+                    <p class="text-slate-600 dark:text-slate-300 text-sm">Mobile app, online payments, and biometric security features.</p>
+                </div>
+                <div class="bg-white dark:bg-navy-800 rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all border border-slate-100 dark:border-navy-700 hover:-translate-y-1">
+                    <div class="w-12 h-12 bg-orange-100 dark:bg-navy-700 rounded-xl flex items-center justify-center mb-4"><i class="fas fa-hand-holding-usd text-xl text-orange-600 dark:text-orange-400"></i></div>
+                    <h3 class="text-lg font-bold text-navy-800 dark:text-white">Islamic Banking</h3>
+                    <p class="text-slate-600 dark:text-slate-300 text-sm">Shariah-compliant products including Mudharabah, Murabahah, and Takaful.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== COAT OF ARMS + PARTNER MESSAGE ===== -->
+    <section class="py-16 bg-gradient-to-br from-navy-800 to-navy-900 text-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="inline-flex items-center gap-3 bg-white/10 backdrop-blur-sm px-6 py-2 rounded-full mb-6">
+                <i class="fas fa-crown text-orange-400 text-xl"></i>
+                <span class="text-sm font-semibold tracking-wider">MALAYSIAN COAT OF ARMS</span>
+            </div>
+            <div class="flex flex-col md:flex-row items-center justify-center gap-10">
+                <div class="bg-white/5 backdrop-blur-sm border border-orange-500/30 rounded-3xl p-8 max-w-xs">
+                    <i class="fas fa-crown text-6xl text-orange-400 mb-3"></i>
+                    <h3 class="text-2xl font-bold">Bersekutu Bertambah Mutu</h3>
+                    <p class="text-slate-300 text-sm mt-2">Unity is Strength — the national motto that guides our bank.</p>
+                </div>
+                <div class="text-left max-w-md">
+                    <p class="text-lg leading-relaxed">Falcon Bridge Bank upholds the values of the <span class="text-orange-300 font-semibold">Malaysian Coat of Arms</span>: sovereignty, unity, and justice. We work hand-in-hand with <span class="text-orange-300 font-semibold">Maybank, BSN, Bank Rakyat, Agrobank</span> and other partners to realise a prosperous Malaysia.</p>
+                    <div class="mt-6 flex flex-wrap gap-3 justify-center md:justify-start">
+                        <span class="bg-white/10 px-4 py-2 rounded-full text-sm"><i class="fas fa-check-circle text-orange-400 mr-1"></i> Rukun Negara</span>
+                        <span class="bg-white/10 px-4 py-2 rounded-full text-sm"><i class="fas fa-check-circle text-orange-400 mr-1"></i> Federal Constitution</span>
+                        <span class="bg-white/10 px-4 py-2 rounded-full text-sm"><i class="fas fa-check-circle text-orange-400 mr-1"></i> Sovereignty</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== TESTIMONIALS ===== -->
+    <section class="py-20 bg-white dark:bg-navy-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-14">
+                <div class="inline-flex items-center px-4 py-2 bg-blue-100 dark:bg-navy-700 text-blue-700 dark:text-blue-300 rounded-full text-sm font-semibold mb-4"><i class="fas fa-comments mr-2"></i> Customer Voices</div>
+                <h2 class="text-3xl sm:text-4xl font-bold text-navy-800 dark:text-white">What <span class="bg-gradient-to-r from-blue-500 to-orange-500 bg-clip-text text-transparent">Malaysians</span> Say</h2>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-6">
+                <div class="bg-slate-50 dark:bg-navy-800 rounded-2xl p-6 border border-slate-200 dark:border-navy-700 shadow-sm">
+                    <div class="flex items-center gap-3 mb-3"><i class="fas fa-user-circle text-3xl text-orange-500"></i><div><div class="font-bold text-navy-800 dark:text-white">Ahmad F.</div><div class="text-xs text-slate-500">Educator</div></div></div>
+                    <p class="text-slate-600 dark:text-slate-300 italic text-sm">“Falcon Bridge Bank truly understands community needs. Their programs elevate education and cultural pride.”</p>
+                </div>
+                <div class="bg-slate-50 dark:bg-navy-800 rounded-2xl p-6 border border-slate-200 dark:border-navy-700 shadow-sm">
+                    <div class="flex items-center gap-3 mb-3"><i class="fas fa-user-circle text-3xl text-orange-500"></i><div><div class="font-bold text-navy-800 dark:text-white">Siti N.</div><div class="text-xs text-slate-500">Entrepreneur</div></div></div>
+                    <p class="text-slate-600 dark:text-slate-300 italic text-sm">“With support from Falcon Bridge and Maybank, my business has grown. They truly care about local entrepreneurs.”</p>
+                </div>
+                <div class="bg-slate-50 dark:bg-navy-800 rounded-2xl p-6 border border-slate-200 dark:border-navy-700 shadow-sm">
+                    <div class="flex items-center gap-3 mb-3"><i class="fas fa-user-circle text-3xl text-orange-500"></i><div><div class="font-bold text-navy-800 dark:text-white">Raj K.</div><div class="text-xs text-slate-500">Social Activist</div></div></div>
+                    <p class="text-slate-600 dark:text-slate-300 italic text-sm">“Their commitment to unity and integrity is exemplary. Falcon Bridge Bank sets a gold standard.”</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== CTA ===== -->
+    <section class="py-16 bg-gradient-to-r from-blue-600 to-orange-500 text-white">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <div class="inline-flex items-center px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full mb-5"><i class="fas fa-user-plus mr-2"></i> Start Banking Today</div>
+            <h2 class="text-3xl sm:text-4xl font-bold mb-3">Open Your <span class="text-navy-900">Account</span> Now</h2>
+            <p class="text-lg text-blue-100 mb-6 max-w-xl mx-auto">Join Falcon Bridge Bank and experience banking with integrity. In partnership with Maybank, BSN, and others.</p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="#" class="inline-flex items-center px-10 py-4 bg-navy-800 hover:bg-navy-900 text-white font-bold rounded-xl shadow-2xl hover:shadow-xl transition-all"><i class="fas fa-user-plus mr-3"></i>Register Now</a>
+                <a href="#" class="inline-flex items-center px-10 py-4 bg-white/20 backdrop-blur-sm hover:bg-white/30 border border-white/30 rounded-xl font-bold transition-all"><i class="fas fa-sign-in-alt mr-3"></i>Login</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="bg-navy-800 text-white pt-12 pb-6 border-t-4 border-orange-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8 mb-10">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="coat-badge rounded-full w-12 h-12 flex items-center justify-center text-2xl"><i class="fas fa-crown"></i></div>
+                        <div><h2 class="logo-text text-xl font-bold">FALCON <span class="text-orange-400">BRIDGE</span></h2><p class="text-xs text-slate-400">Digital Banking</p></div>
+                    </div>
+                    <p class="text-slate-400 text-sm">In partnership with Maybank, BSN, Bank Rakyat, Agrobank and others.</p>
+                </div>
+                <div><h4 class="font-bold text-orange-300 mb-4">Quick Links</h4><ul class="space-y-2 text-sm text-slate-300"><li><a href="#" class="hover:text-orange-300 transition">Home</a></li><li><a href="#" class="hover:text-orange-300 transition">About</a></li><li><a href="#" class="hover:text-orange-300 transition">Products</a></li><li><a href="#" class="hover:text-orange-300 transition">Contact</a></li></ul></div>
+                <div><h4 class="font-bold text-orange-300 mb-4">Products</h4><ul class="space-y-2 text-sm text-slate-300"><li><a href="#" class="hover:text-orange-300 transition">Personal</a></li><li><a href="#" class="hover:text-orange-300 transition">Business</a></li><li><a href="#" class="hover:text-orange-300 transition">Islamic</a></li><li><a href="#" class="hover:text-orange-300 transition">Wealth</a></li></ul></div>
+                <div><h4 class="font-bold text-orange-300 mb-4">Contact</h4><ul class="space-y-2 text-sm text-slate-300"><li><i class="fas fa-map-pin w-5 text-orange-400"></i> Putrajaya, Malaysia</li><li><i class="fas fa-phone w-5 text-orange-400"></i> +603-8888 1234</li><li><i class="fas fa-envelope w-5 text-orange-400"></i> info@falconbridge.bank</li></ul></div>
+            </div>
+            <div class="border-t border-slate-700 pt-6 text-center text-sm text-slate-400">
+                <p>© 2025 Falcon Bridge Bank. Honoured under the Malaysian Coat of Arms.</p>
+                <p class="mt-1 text-xs">Bersekutu Bertambah Mutu · Rukun Negara</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- preloader hide -->
+    <script>
+        window.addEventListener('load', () => {
+            const el = document.getElementById('preloader');
+            el.style.opacity = '0';
+            setTimeout(() => el.style.display = 'none', 600);
+        });
+    </script>
+
+    <!-- GTranslate -->
+    <div class="gtranslate_wrapper"></div>
+    <script>window.gtranslateSettings = { "default_language": "en", "detect_browser_language": true, "wrapper_selector": ".gtranslate_wrapper", "flag_size": 24, "switcher_open_direction": "top", "alt_flags": { "en": "usa" } }</script>
+    <script src="https://cdn.gtranslate.net/widgets/latest/dwf.js" defer></script>
+
+</body>
+</html>
